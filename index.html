@@ -40,10 +40,13 @@
        site proxied through Cloudflare (nameserver change at the
        registrar) with a Transform Rule adding the header; this meta tag
        alone does not provide it.
-       2026-11-29: added https://api.hsforms.com to connect-src for the
-       hand-added letter sign-up form (HubSpot Forms API, fetch POST —
-       form-action stays 'self' because the form never submits natively). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://pdcihinhmukhevuqvvcq.supabase.co https://pnchy-business-check.aryansarin-as.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.hsforms.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+       2026-11-29: the hand-added letter sign-up form posts to the existing
+       Worker (already in connect-src) at /signup, which verifies a Cloudflare
+       Turnstile token before forwarding to HubSpot server-side. Turnstile
+       needs https://challenges.cloudflare.com in script-src and frame-src.
+       The browser never talks to HubSpot directly (no api.hsforms.com here).
+       form-action stays 'self' because the form never submits natively. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://pdcihinhmukhevuqvvcq.supabase.co https://pnchy-business-check.aryansarin-as.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <!-- Title/meta/JSON-LD/FAQ hand-edited for SEO (farmers-market vendor positioning) — re-apply after any Framer re-export; source of truth is structured-data.json + the #faq-section text, which must match word for word -->
   <title>Pnchy: QR Payments &amp; Loyalty for Farmers Market Vendors</title>
   <meta name="description" content="Pnchy lets farmers market vendors take card, Apple Pay, Google Pay and cash by QR code, and turn first-time buyers into regulars. Now accepting founding vendors." />
@@ -703,12 +706,12 @@
       outline-offset: 4px;
     }
 
-    .letter-company[hidden] { display: none; }
-
     .letter-actions {
-      display: flex; justify-content: center;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 16px;
       margin-top: clamp(32px, 4vw, 48px);
     }
+    .letter-turnstile:empty { display: none; }
     .letter-send-wrap { position: relative; display: inline-flex; }
     .letter-send {
       position: relative;
@@ -1192,9 +1195,10 @@
   </div>
 
   <!-- LETTER SIGN-UP (hand-added 2026-11-29 — replaces the Framer early-access
-       page; posts to the HubSpot Forms API from the script near the end of
-       <body>. Re-apply after any Framer re-export, together with its CSS,
-       script, and the api.hsforms.com entry in the CSP.) -->
+       page; the script near the end of <body> posts to the Worker's /signup
+       route, which checks Cloudflare Turnstile and forwards to HubSpot.
+       Re-apply after any Framer re-export, together with its CSS, script,
+       and the challenges.cloudflare.com entries in the CSP.) -->
   <section class="letter-section" id="early-access" aria-labelledby="letter-heading">
     <div class="letter">
       <header class="letter-head">
@@ -1212,10 +1216,7 @@
               <option value="" disabled selected>customer/business</option>
               <option value="customer">customer</option>
               <option value="business">business</option>
-            </select></span><span class="letter-company" id="letter-company-wrap" hidden>, from
-            <span class="blank" data-blank><label class="sr-only" for="letter-company">Business name</label><input id="letter-company" name="company" type="text"
-              autocomplete="organization" placeholder="business name"
-              aria-describedby="letter-error" /></span></span>,
+            </select></span>,
           looking to help my local community get closer through Pnchy. I'd love to
           <span class="blank blank--select" data-blank><label class="sr-only" for="letter-interest">I'd love to</label><select id="letter-interest" name="pnchy_interest" required aria-describedby="letter-error">
               <option value="" disabled selected
@@ -1240,6 +1241,8 @@
         <p class="letter-error" id="letter-error" role="alert" aria-live="assertive"></p>
 
         <div class="letter-actions">
+          <!-- Cloudflare Turnstile: invisible unless Cloudflare needs a quick check -->
+          <div class="letter-turnstile" id="letter-turnstile"></div>
           <span class="letter-send-wrap">
             <svg class="letter-ring" aria-hidden="true" focusable="false"><rect /></svg>
             <button class="letter-send" type="submit">
@@ -1251,8 +1254,8 @@
 
         <!-- honeypot: real people never see or fill this -->
         <div class="letter-hp" aria-hidden="true">
-          <label for="letter-website">Website</label>
-          <input id="letter-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          <label for="letter-website">Leave this empty</label>
+          <input id="letter-website" name="pnchy_hp_note" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
       </form>
@@ -1430,22 +1433,21 @@
   </script>
 
   <script>
-    // Letter sign-up form → HubSpot Forms API (hand-added 2026-11-29; re-apply
-    // after any Framer re-export). No HubSpot tracking script or hutk cookie
-    // is used, so this sets no cookies and doesn't touch the consent banner.
+    // Letter sign-up form (hand-added 2026-11-29; re-apply after any Framer
+    // re-export). Submits to the Worker's /signup route, which verifies a
+    // Cloudflare Turnstile token, validates the fields, and only then forwards
+    // to HubSpot with IDs kept in Worker secrets — so spam can't skip the gate
+    // by posting to HubSpot directly. No HubSpot tracking script or hutk cookie.
     (function () {
-      // TODO(hubspot): fill in once the HubSpot account + form exist.
-      const HUBSPOT_PORTAL_ID = 'PORTAL_ID';
-      const HUBSPOT_FORM_GUID = 'FORM_GUID';
-      const HUBSPOT_ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/'
-        + HUBSPOT_PORTAL_ID + '/' + HUBSPOT_FORM_GUID;
+      const SIGNUP_URL = 'https://pnchy-business-check.aryansarin-as.workers.dev/signup';
+      // TODO(turnstile): replace with the public site key from Cloudflare
+      // (Turnstile → Add widget, hostnames www.pnchy.app + pnchy.app).
+      const TURNSTILE_SITE_KEY = 'TURNSTILE_SITE_KEY';
 
       const form = document.getElementById('letter-form');
       if (!form) return;
       const role = form.querySelector('#letter-role');
       const interest = form.querySelector('#letter-interest');
-      const companyWrap = form.querySelector('#letter-company-wrap');
-      const company = form.querySelector('#letter-company');
       const email = form.querySelector('#letter-email');
       const honeypot = form.querySelector('#letter-website');
       const errorEl = form.querySelector('#letter-error');
@@ -1493,29 +1495,20 @@
         fitControl(sel);
       }
 
-      function syncCompany() {
-        const isBusiness = role.value === 'business';
-        companyWrap.hidden = !isBusiness;
-        if (isBusiness) fitControl(company);
-        company.required = isBusiness;
-        if (!isBusiness) company.removeAttribute('aria-invalid');
-      }
-
       function clearError(el) {
         el.removeAttribute('aria-invalid');
         if (!form.querySelector('[aria-invalid="true"]')) errorEl.textContent = '';
       }
 
-      function refit() { applyPlaceholderLength(); selects.forEach(paint); [company, email].forEach(fitControl); }
+      function refit() { applyPlaceholderLength(); selects.forEach(paint); fitControl(email); }
 
       selects.forEach((sel) => {
         sel.addEventListener('change', () => {
           paint(sel);
           clearError(sel);
-          if (sel === role) syncCompany();
         });
       });
-      [company, email].forEach((input) => input.addEventListener('input', () => { clearError(input); fitControl(input); }));
+      email.addEventListener('input', () => { clearError(email); fitControl(email); });
 
       // stricter than type=email (which accepts "a@b"): needs a dot in the domain
       function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
@@ -1524,7 +1517,6 @@
       const ringRect = form.querySelector('.letter-ring rect');
       function isComplete() {
         return !!role.value && !!interest.value
-          && (role.value !== 'business' || !!company.value.trim())
           && isEmail(email.value);
       }
       function syncReady() { form.classList.toggle('is-ready', isComplete()); }
@@ -1548,6 +1540,73 @@
       refit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
+      // ── Cloudflare Turnstile (spam gate) ──
+      // Loaded only when the letter scrolls near view or a field is touched,
+      // so other visitors never load it. Rendered "interaction-only": it stays
+      // invisible unless Cloudflare wants a quick human check.
+      let tsWidget = null, tsToken = null, tsBroken = false, tsWaiters = [];
+      function tsSettle(token) {
+        tsToken = token;
+        tsWaiters.splice(0).forEach((resolve) => resolve(token));
+      }
+      function loadTurnstile() {
+        if (window.turnstile || document.getElementById('turnstile-api')) return;
+        window.pnchyTurnstileReady = () => {
+          try {
+            tsWidget = window.turnstile.render('#letter-turnstile', {
+              sitekey: TURNSTILE_SITE_KEY,
+              action: 'signup',
+              appearance: 'interaction-only',
+              theme: 'light',
+              'refresh-expired': 'auto',
+              callback: (token) => tsSettle(token),
+              'expired-callback': () => { tsToken = null; },
+              'error-callback': () => { tsBroken = true; tsSettle(null); },
+            });
+          } catch (err) {
+            tsBroken = true; tsSettle(null);
+          }
+        };
+        const script = document.createElement('script');
+        script.id = 'turnstile-api';
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=pnchyTurnstileReady';
+        script.async = true;
+        script.onerror = () => { tsBroken = true; tsSettle(null); }; // e.g. blocked by an ad blocker
+        document.head.appendChild(script);
+      }
+      // Resolve with a token, waiting briefly if the check is still running.
+      function getTurnstileToken(timeoutMs) {
+        if (tsToken) return Promise.resolve(tsToken);
+        if (tsBroken) return Promise.resolve(null);
+        loadTurnstile();
+        return new Promise((resolve) => {
+          tsWaiters.push(resolve);
+          setTimeout(() => resolve(tsToken), timeoutMs);
+        });
+      }
+      // Tokens are single-use: get a fresh one after every attempt.
+      function resetTurnstile() {
+        tsToken = null;
+        if (tsWidget !== null && window.turnstile) {
+          try { window.turnstile.reset(tsWidget); } catch (err) { /* ignore */ }
+        }
+      }
+      if ('IntersectionObserver' in window) {
+        const tsObserver = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) { loadTurnstile(); tsObserver.disconnect(); }
+        }, { rootMargin: '600px 0px' });
+        tsObserver.observe(form);
+      }
+      form.addEventListener('focusin', loadTurnstile, { once: true });
+
+      const SEND_ERRORS = {
+        verification: 'We couldn’t confirm you’re human. Refresh the page and try again.',
+        blocked: 'Our spam check didn’t load. If you use an ad or script blocker, allow challenges.cloudflare.com, or email hello@pnchy.app.',
+        tooMany: 'Too many tries. Give it a minute, then send it again.',
+        invalid: 'Something in the letter didn’t look right. Check your email and try again.',
+        generic: 'Couldn’t send that. Try again, or email hello@pnchy.app.',
+      };
+
       function fail(el, message) {
         el.setAttribute('aria-invalid', 'true');
         errorEl.textContent = message;
@@ -1558,7 +1617,6 @@
       function validate() {
         form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
         if (!role.value) return fail(role, 'Pick whether you’re a customer or a business first.');
-        if (role.value === 'business' && !company.value.trim()) return fail(company, 'Tell us the name of your business.');
         if (!interest.value) return fail(interest, 'Pick what you’d love to do with us.');
         if (!email.value.trim()) return fail(email, 'Add your email so we can hit you up.');
         if (!isEmail(email.value)) return fail(email, 'That email doesn’t look right. Check it and try again.');
@@ -1584,39 +1642,46 @@
         // Bots fill the hidden field; pretend it worked and send nothing.
         if (honeypot.value) { showSent(); return; }
 
-        const fields = [
-          { objectTypeId: '0-1', name: 'email', value: email.value.trim() },
-          { objectTypeId: '0-1', name: 'pnchy_role', value: role.value },
-          { objectTypeId: '0-1', name: 'pnchy_interest', value: interest.value },
-        ];
-        if (role.value === 'business') {
-          fields.push({ objectTypeId: '0-1', name: 'company', value: company.value.trim() });
-        }
-
         sendBtn.disabled = true;
         form.classList.add('is-sending');
         sendLabel.textContent = 'Sending…';
+        let message = SEND_ERRORS.generic;
         try {
-          const res = await fetch(HUBSPOT_ENDPOINT, {
+          const token = await getTurnstileToken(12000);
+          if (!token) {
+            message = tsBroken ? SEND_ERRORS.blocked : SEND_ERRORS.verification;
+            throw new Error('no turnstile token');
+          }
+          const res = await fetch(SIGNUP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              fields,
-              context: { pageUri: location.href, pageName: document.title },
+              email: email.value.trim(),
+              pnchy_role: role.value,
+              pnchy_interest: interest.value,
+              website: honeypot.value,
+              turnstileToken: token,
             }),
           });
-          if (!res.ok) throw new Error('HubSpot responded ' + res.status);
+          if (!res.ok) {
+            if (res.status === 429) message = SEND_ERRORS.tooMany;
+            else if (res.status === 403) message = SEND_ERRORS.verification;
+            else if (res.status === 400) message = SEND_ERRORS.invalid;
+            throw new Error('signup responded ' + res.status);
+          }
           if (typeof window.gtag === 'function') {
             window.gtag('event', 'generate_lead', { pnchy_role: role.value, pnchy_interest: interest.value });
           }
           showSent();
         } catch (err) {
           console.error('[letter form]', err);
-          errorEl.textContent = 'Couldn’t send that. Try again, or email hello@pnchy.app.';
+          errorEl.textContent = message;
           sendBtn.disabled = false;
           form.classList.remove('is-sending');
           sendLabel.textContent = 'Send it';
           sendBtn.focus();
+        } finally {
+          resetTurnstile();
         }
       });
     })();
