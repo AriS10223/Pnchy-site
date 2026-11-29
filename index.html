@@ -762,12 +762,17 @@
       clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
 
-    .letter-sent { text-align: center; padding: 1em 0; outline: none; }
-    .letter-sent h3 {
-      font-family: var(--serif); font-weight: 400;
-      font-size: clamp(26px, 4vw, 44px); letter-spacing: -0.04em; line-height: 1.1;
+    .letter-sent {
+      text-align: center; outline: none;
+      max-width: 34em; margin: 0 auto; padding: 0.25em 0;
     }
-    .letter-sent p { font-style: italic; margin-top: 0.4em; }
+    .letter-sent h2 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.04em; line-height: 1.1;
+      text-wrap: balance;
+    }
+    .letter-sent p { font-style: italic; line-height: 1.45; margin-top: 0.6em; text-wrap: pretty; }
+    .letter-sent .letter-sent-crew { margin-top: 1em; }
     .letter-sent.is-entering { animation: letterIn .45s cubic-bezier(.22, 1, .36, 1) both; }
     @keyframes letterIn {
       from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
@@ -1571,14 +1576,65 @@
         return true;
       }
 
+      // Success message by role × interest.
+      const STEP = 'You just took a step toward a closer local community. ';
+      const SENT_COPY = {
+        business: {
+          learn_more: STEP + 'We’ll hit you up soon to tell you more about Pnchy and walk you through a demo.',
+          early_access: STEP + 'We’ll hit you up soon to walk you through a Pnchy demo and get your spot set up for early access.',
+          talk_to_your_mom: 'Our mom says hi, and she’ll be running your Pnchy demo. We’ll hit you up soon to find a time. Be nice to her.',
+        },
+        customer: {
+          learn_more: STEP + 'We’ll hit you up soon to tell you more about Pnchy and the local spots you can earn rewards at.',
+          early_access: STEP + 'We’ll hit you up soon to show you Pnchy and save you a spot in early access.',
+          talk_to_your_mom: 'Our mom says hi, and we will find time with her to show you Pnchy. Be nice to her.',
+        },
+      };
+      function sentMessage() {
+        const byRole = SENT_COPY[role.value] || SENT_COPY.customer;
+        return byRole[interest.value] || byRole.early_access;
+      }
+
       function showSent() {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const section = form.closest('.letter-section');
+        const letter = form.closest('.letter');
+        const head = letter.querySelector('.letter-head');
+        const startHeight = letter.getBoundingClientRect().height;
+
         const sent = document.createElement('div');
-        sent.className = 'letter-sent is-entering';
+        sent.className = reduce ? 'letter-sent' : 'letter-sent is-entering';
         sent.tabIndex = -1;
         sent.setAttribute('role', 'status');
-        sent.innerHTML = '<h3>Letter received.</h3>'
-          + '<p>We’ll hit you up soon. <br>— The Pnchy Crew</p>';
+        const title = document.createElement('h2');
+        title.id = 'letter-sent-heading';
+        title.textContent = 'Letter received.';
+        const message = document.createElement('p');
+        message.textContent = sentMessage();
+        const crew = document.createElement('p');
+        crew.className = 'letter-sent-crew';
+        crew.textContent = '— The Pnchy Crew';
+        sent.append(title, message, crew);
+
+        if (head) head.remove();
         form.replaceWith(sent);
+        section.setAttribute('aria-labelledby', 'letter-sent-heading');
+
+        // Ease the red band down to the shorter message instead of jumping.
+        const endHeight = letter.getBoundingClientRect().height;
+        if (!reduce && letter.animate && Math.abs(startHeight - endHeight) > 1) {
+          letter.style.overflow = 'hidden';
+          const anim = letter.animate(
+            [{ height: startHeight + 'px' }, { height: endHeight + 'px' }],
+            { duration: 450, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+          );
+          anim.onfinish = anim.oncancel = () => { letter.style.overflow = ''; };
+        }
+
+        // Keep the message on screen if the section top scrolled out of view.
+        if (section.getBoundingClientRect().top < 0) {
+          section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
         sent.focus({ preventScroll: true });
       }
 
