@@ -1393,7 +1393,8 @@
           const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
           history.replaceState(null, '', '#early-access');
-          document.getElementById('letter-role').focus({ preventScroll: true });
+          const focusTarget = document.getElementById('letter-role') || target.querySelector('.letter-sent');
+          if (focusTarget) focusTarget.focus({ preventScroll: true });
         });
       });
     })();
@@ -1437,7 +1438,8 @@
         measurer.textContent = sel.options[sel.selectedIndex].text;
         const width = measurer.getBoundingClientRect().width
           + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
-        sel.style.width = Math.ceil(width) + 'px';
+        // in em so the chip keeps fitting as the clamp()ed font size changes on resize
+        sel.style.width = (width / parseFloat(cs.fontSize) + 0.05).toFixed(3) + 'em';
       }
 
       function applyPlaceholderLength() {
