@@ -124,7 +124,16 @@ async function checkRateLimit(env, ip) {
 //   TURNSTILE_SECRET    Turnstile widget secret key
 //   HUBSPOT_PORTAL_ID   HubSpot Hub ID
 //   HUBSPOT_FORM_GUID   HubSpot form ID
-const HUBSPOT_SUBMIT_BASE = "https://api.hsforms.com/submissions/v3/integration/submit";
+// Optional:
+//   HUBSPOT_SUBMIT_HOST data-center host for the account, e.g. api-na2.hsforms.com
+//                       (defaults to api.hsforms.com; only hosts below are accepted)
+const HUBSPOT_DEFAULT_HOST = "api.hsforms.com";
+const HUBSPOT_ALLOWED_HOSTS = new Set([
+  "api.hsforms.com",
+  "api-na1.hsforms.com",
+  "api-na2.hsforms.com",
+  "api-eu1.hsforms.com",
+]);
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SIGNUP_ALLOWED_HOSTNAMES = new Set(["www.pnchy.app", "pnchy.app"]);
 const SIGNUP_ACTION = "signup";
@@ -191,7 +200,9 @@ async function handleSignup(request, env, clientIp, corsHeaders) {
 
   // Forward exactly three fields. pageUri is fixed server-side (no
   // visitor query strings or fragments are passed on to HubSpot).
-  const endpoint = `${HUBSPOT_SUBMIT_BASE}/${encodeURIComponent(env.HUBSPOT_PORTAL_ID)}/${encodeURIComponent(env.HUBSPOT_FORM_GUID)}`;
+  const host = env.HUBSPOT_SUBMIT_HOST || HUBSPOT_DEFAULT_HOST;
+  if (!HUBSPOT_ALLOWED_HOSTS.has(host)) return fail("unavailable", 503); // misconfigured host: fail closed
+  const endpoint = `https://${host}/submissions/v3/integration/submit/${encodeURIComponent(env.HUBSPOT_PORTAL_ID)}/${encodeURIComponent(env.HUBSPOT_FORM_GUID)}`;
   try {
     const res = await fetch(endpoint, {
       method: "POST",
