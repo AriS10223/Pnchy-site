@@ -32,8 +32,12 @@
  *     printed id to wrangler.jsonc's kv_namespaces before deploying
  *   wrangler deploy
  *   wrangler secret put ALLOWED_ORIGIN   # e.g. https://www.pnchy.app
+ *   wrangler secret put TURNSTILE_SECRET     # for POST /signup
+ *   wrangler secret put HUBSPOT_PORTAL_ID    # for POST /signup
+ *   wrangler secret put HUBSPOT_FORM_GUID    # for POST /signup
  *
- * Two endpoints on the same Worker, routed by pathname:
+ * Three endpoints on the same Worker, routed by pathname (see
+ * handleSignup below for /signup, the homepage letter form's gate):
  *   POST /       { name: string, lat?: number, lng?: number }
  *                -> { verified: boolean, place?: { name, address } }
  *   POST /city   { lat: number, lng: number }
@@ -89,13 +93,134 @@ const RATE_LIMIT_WINDOW_SECONDS = 60;
 async function checkRateLimit(env, ip) {
   if (!env.RATE_LIMIT_KV || !ip || ip === "unknown") return true; // fail open if unconfigured
   const key = `rl:${ip}`;
-  const current = await env.RATE_LIMIT_KV.get(key);
-  const count = current ? parseInt(current, 10) : 0;
-  if (count >= RATE_LIMIT) return false;
-  await env.RATE_LIMIT_KV.put(key, String(count + 1), {
-    expirationTtl: RATE_LIMIT_WINDOW_SECONDS,
-  });
+  // KV calls are wrapped so a KV error (e.g. the free plan's daily
+  // write cap, ~1,000 writes/day) degrades to "no rate limit" instead
+  // of throwing and taking every route on this Worker down with it.
+  // The /signup route doesn't rely on this limiter for spam protection;
+  // Turnstile is its real gate.
+  try {
+    const current = await env.RATE_LIMIT_KV.get(key);
+    const count = current ? parseInt(current, 10) : 0;
+    if (count >= RATE_LIMIT) return false;
+    await env.RATE_LIMIT_KV.put(key, String(count + 1), {
+      expirationTtl: RATE_LIMIT_WINDOW_SECONDS,
+    });
+  } catch {
+    return true;
+  }
   return true;
+}
+
+// ── /signup: homepage letter form → HubSpot (added 2026-11-29) ──
+// Security audit (run-1) found the form's anti-spam controls were all
+// client-side in front of HubSpot's public, unauthenticated Forms API.
+// This route is the server-side gate: it verifies a Cloudflare
+// Turnstile token, validates against an allow-list, and only then
+// forwards to HubSpot. The HubSpot portal/form IDs live ONLY in Worker
+// secrets (never in the repo or the page), so bots can't skip the gate
+// by posting to HubSpot directly. Fails closed if any secret is missing.
+//
+// Secrets (wrangler secret put …):
+//   TURNSTILE_SECRET    Turnstile widget secret key
+//   HUBSPOT_PORTAL_ID   HubSpot Hub ID
+//   HUBSPOT_FORM_GUID   HubSpot form ID
+// Optional:
+//   HUBSPOT_SUBMIT_HOST data-center host for the account, e.g. api-na2.hsforms.com
+//                       (defaults to api.hsforms.com; only hosts below are accepted)
+const HUBSPOT_DEFAULT_HOST = "api.hsforms.com";
+const HUBSPOT_ALLOWED_HOSTS = new Set([
+  "api.hsforms.com",
+  "api-na1.hsforms.com",
+  "api-na2.hsforms.com",
+  "api-eu1.hsforms.com",
+]);
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SIGNUP_ALLOWED_HOSTNAMES = new Set(["www.pnchy.app", "pnchy.app"]);
+const SIGNUP_ACTION = "signup";
+const SIGNUP_MAX_BODY_BYTES = 4096;
+const SIGNUP_KEYS = new Set(["email", "pnchy_role", "pnchy_interest", "website", "turnstileToken"]);
+const SIGNUP_ROLES = new Set(["customer", "business"]);
+const SIGNUP_INTERESTS = new Set(["learn_more", "early_access", "talk_to_your_mom"]);
+const SIGNUP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+async function handleSignup(request, env, clientIp, corsHeaders) {
+  const noStore = { ...corsHeaders, "Cache-Control": "no-store" };
+  const fail = (error, status) => json({ ok: false, error }, status, noStore);
+
+  if (!env.TURNSTILE_SECRET || !env.HUBSPOT_PORTAL_ID || !env.HUBSPOT_FORM_GUID) {
+    return fail("unavailable", 503); // fail closed: never forward unverified
+  }
+
+  // Size-capped JSON parse.
+  const raw = await request.text();
+  if (raw.length > SIGNUP_MAX_BODY_BYTES) return fail("invalid", 413);
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return fail("invalid", 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("invalid", 400);
+  if (Object.keys(body).some((k) => !SIGNUP_KEYS.has(k))) return fail("invalid", 400);
+
+  // Honeypot: pretend success, forward nothing.
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return json({ ok: true }, 200, noStore);
+  }
+
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const role = body.pnchy_role;
+  const interest = body.pnchy_interest;
+  if (email.length > 254 || !SIGNUP_EMAIL_RE.test(email)) return fail("invalid", 400);
+  if (!SIGNUP_ROLES.has(role) || !SIGNUP_INTERESTS.has(interest)) return fail("invalid", 400);
+
+  const token = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
+  if (!token || token.length > 2048) return fail("verification", 403);
+
+  // Verify the Turnstile token with Cloudflare (single-use, ~5 min TTL).
+  let verdict;
+  try {
+    const form = new FormData();
+    form.append("secret", env.TURNSTILE_SECRET);
+    form.append("response", token);
+    if (clientIp && clientIp !== "unknown") form.append("remoteip", clientIp);
+    const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body: form });
+    verdict = await res.json();
+  } catch {
+    return fail("unavailable", 503);
+  }
+  if (
+    !verdict ||
+    verdict.success !== true ||
+    !SIGNUP_ALLOWED_HOSTNAMES.has(verdict.hostname) ||
+    verdict.action !== SIGNUP_ACTION
+  ) {
+    return fail("verification", 403);
+  }
+
+  // Forward exactly three fields. pageUri is fixed server-side (no
+  // visitor query strings or fragments are passed on to HubSpot).
+  const host = env.HUBSPOT_SUBMIT_HOST || HUBSPOT_DEFAULT_HOST;
+  if (!HUBSPOT_ALLOWED_HOSTS.has(host)) return fail("unavailable", 503); // misconfigured host: fail closed
+  const endpoint = `https://${host}/submissions/v3/integration/submit/${encodeURIComponent(env.HUBSPOT_PORTAL_ID)}/${encodeURIComponent(env.HUBSPOT_FORM_GUID)}`;
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: [
+          { objectTypeId: "0-1", name: "email", value: email },
+          { objectTypeId: "0-1", name: "pnchy_role", value: role },
+          { objectTypeId: "0-1", name: "pnchy_interest", value: interest },
+        ],
+        context: { pageUri: "https://www.pnchy.app/", pageName: "Pnchy — letter sign-up" },
+      }),
+    });
+    if (!res.ok) return fail("upstream", 502); // no HubSpot detail leaks to the client
+  } catch {
+    return fail("upstream", 502);
+  }
+  return json({ ok: true }, 200, noStore);
 }
 
 export default {
@@ -120,6 +245,10 @@ export default {
     const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
     if (!(await checkRateLimit(env, clientIp))) {
       return json({ error: "Too many requests. Try again in a minute." }, 429, corsHeaders);
+    }
+
+    if (new URL(request.url).pathname === "/signup") {
+      return handleSignup(request, env, clientIp, corsHeaders);
     }
 
     if (new URL(request.url).pathname === "/city") {

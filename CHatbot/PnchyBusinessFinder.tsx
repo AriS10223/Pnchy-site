@@ -623,7 +623,7 @@ export default function PnchyBusinessFinder({
           <p className="pnchy-caption" style={{ color: COLORS.ink }}>
             Get in touch and help us get {query.trim() || "this business"} verified and onto the leaderboard.
           </p>
-          <a href={earlyAccessUrl} target="_blank" rel="noreferrer" className="pnchy-cta-yellow">
+          <a href={earlyAccessUrl} className="pnchy-cta-yellow">
             Get in Touch
           </a>
           <div className="pnchy-btn-row">
@@ -685,7 +685,7 @@ export default function PnchyBusinessFinder({
                 just real recs.
               </p>
 
-              <a href={earlyAccessUrl} target="_blank" rel="noreferrer" className="pnchy-cta-yellow">
+              <a href={earlyAccessUrl} className="pnchy-cta-yellow">
                 Early Access
               </a>
 
@@ -703,7 +703,7 @@ export default function PnchyBusinessFinder({
                 <span className="pnchy-stat-label">of {GOAL_SIGNATURES} signed</span>
               </div>
 
-              <a href={earlyAccessUrl} target="_blank" rel="noreferrer" className="pnchy-cta-yellow">
+              <a href={earlyAccessUrl} className="pnchy-cta-yellow">
                 Early Access
               </a>
               <button className="pnchy-btn-text" onClick={reset}>
