@@ -1440,9 +1440,9 @@
     // by posting to HubSpot directly. No HubSpot tracking script or hutk cookie.
     (function () {
       const SIGNUP_URL = 'https://pnchy-business-check.aryansarin-as.workers.dev/signup';
-      // TODO(turnstile): replace with the public site key from Cloudflare
-      // (Turnstile → Add widget, hostnames www.pnchy.app + pnchy.app).
-      const TURNSTILE_SITE_KEY = 'TURNSTILE_SITE_KEY';
+      // Public Turnstile site key (safe to commit). Its secret lives only in
+      // the Worker as TURNSTILE_SECRET.
+      const TURNSTILE_SITE_KEY = '0x4AAAAAAGYliE5VTAA3Glip';
 
       const form = document.getElementById('letter-form');
       if (!form) return;
