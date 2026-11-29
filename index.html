@@ -735,7 +735,11 @@
       display: flex; justify-content: center;
       margin-top: clamp(32px, 4vw, 48px);
     }
+    .letter-send-wrap { position: relative; display: inline-flex; }
     .letter-send {
+      position: relative;
+      overflow: hidden; /* clips the glint to the pill */
+      isolation: isolate;
       display: inline-flex; align-items: center; gap: 10px;
       min-height: 48px;
       padding: 0 22px 0 24px;
@@ -750,6 +754,57 @@
     .letter-send:hover svg { transform: translateX(4px); }
     .letter-send:active { transform: scale(.98); }
     .letter-send[disabled] { opacity: .7; cursor: progress; }
+
+    /* "Ready to send" nudge: once every blank is filled, yellow dashes march
+       around the button and a glint sweeps across it. Hidden entirely for
+       prefers-reduced-motion; paused while the section is off screen. */
+    .letter-ring {
+      position: absolute; inset: -11px;
+      width: calc(100% + 22px); height: calc(100% + 22px);
+      overflow: visible;
+      pointer-events: none;
+      opacity: 0; transform: scale(.94);
+      transition: opacity .25s ease-out, transform .35s cubic-bezier(.16, 1, .3, 1);
+    }
+    .letter-ring rect {
+      x: 1.5px; y: 1.5px;
+      width: calc(100% - 3px); height: calc(100% - 3px);
+      fill: none;
+      stroke: var(--yellow); stroke-width: 2.5;
+      stroke-dasharray: 10 7; stroke-linecap: round;
+      animation: letterMarch .45s linear infinite;
+      animation-play-state: paused;
+    }
+    @keyframes letterMarch { to { stroke-dashoffset: -17; } }
+
+    .letter-send::before { /* glint */
+      content: '';
+      position: absolute; inset: 0;
+      z-index: -1;
+      background: linear-gradient(105deg,
+        transparent 30%,
+        rgba(242, 180, 118, 0.35) 42%,
+        rgba(255, 255, 255, 0.95) 50%,
+        rgba(242, 180, 118, 0.35) 58%,
+        transparent 70%);
+      transform: translateX(-110%);
+      opacity: 0;
+    }
+
+    .letter-form.is-ready .letter-ring { opacity: 1; transform: none; }
+    .letter-form.is-ready .letter-send::before {
+      opacity: 1;
+      animation: letterGlint 3s cubic-bezier(.45, 0, .25, 1) .3s infinite;
+      animation-play-state: paused;
+    }
+    @keyframes letterGlint {
+      0%        { transform: translateX(-110%); }
+      35%, 100% { transform: translateX(110%); }
+    }
+    .letter-section.in-view .letter-form.is-ready .letter-ring rect,
+    .letter-section.in-view .letter-form.is-ready .letter-send::before { animation-play-state: running; }
+    .letter-form.is-sending .letter-ring { opacity: 0; }
+    .letter-form.is-sending .letter-send::before { animation: none; opacity: 0; }
 
     .letter-error {
       font-style: italic;
@@ -782,6 +837,7 @@
     @media (prefers-reduced-motion: reduce) {
       .blank, .letter-send, .letter-send svg { transition: none; }
       .letter-sent.is-entering { animation: none; }
+      .letter-ring, .letter-send::before { display: none; }
     }
 
     /* ── FAQ (hand-added for SEO — visible content matching the FAQPage schema) ── */
@@ -1216,10 +1272,13 @@
         <p class="letter-error" id="letter-error" role="alert" aria-live="assertive"></p>
 
         <div class="letter-actions">
-          <button class="letter-send" type="submit">
-            <span class="letter-send-label">Send it</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+          <span class="letter-send-wrap">
+            <svg class="letter-ring" aria-hidden="true" focusable="false"><rect /></svg>
+            <button class="letter-send" type="submit">
+              <span class="letter-send-label">Send it</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </span>
         </div>
 
         <!-- honeypot: real people never see or fill this -->
@@ -1481,6 +1540,34 @@
         });
       });
       [company, email].forEach((input) => input.addEventListener('input', () => clearError(input)));
+
+      // stricter than type=email (which accepts "a@b"): needs a dot in the domain
+      function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+
+      // "Ready to send" nudge: marching dashes + glint once every blank is filled.
+      const ringRect = form.querySelector('.letter-ring rect');
+      function isComplete() {
+        return !!role.value && !!interest.value
+          && (role.value !== 'business' || !!company.value.trim())
+          && isEmail(email.value);
+      }
+      function syncReady() { form.classList.toggle('is-ready', isComplete()); }
+      function sizeRing() { // pill radius = half the ring's height
+        const h = ringRect.ownerSVGElement.getBoundingClientRect().height;
+        if (h) ringRect.setAttribute('rx', ((h - 3) / 2).toFixed(1));
+      }
+      form.addEventListener('input', syncReady);
+      form.addEventListener('change', syncReady);
+      if ('ResizeObserver' in window) new ResizeObserver(sizeRing).observe(sendBtn);
+      sizeRing();
+      // only animate while the section is on screen
+      const section = form.closest('.letter-section');
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => section.classList.toggle('in-view', entry.isIntersecting))
+          .observe(section);
+      } else {
+        section.classList.add('in-view');
+      }
       narrow.addEventListener('change', refit);
       refit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
@@ -1498,7 +1585,7 @@
         if (role.value === 'business' && !company.value.trim()) return fail(company, 'Tell us the name of your business.');
         if (!interest.value) return fail(interest, 'Pick what you’d love to do with us.');
         if (!email.value.trim()) return fail(email, 'Add your email so we can hit you up.');
-        if (!email.checkValidity()) return fail(email, 'That email doesn’t look right. Check it and try again.');
+        if (!isEmail(email.value)) return fail(email, 'That email doesn’t look right. Check it and try again.');
         errorEl.textContent = '';
         return true;
       }
@@ -1531,6 +1618,7 @@
         }
 
         sendBtn.disabled = true;
+        form.classList.add('is-sending');
         sendLabel.textContent = 'Sending…';
         try {
           const res = await fetch(HUBSPOT_ENDPOINT, {
@@ -1550,6 +1638,7 @@
           console.error('[letter form]', err);
           errorEl.textContent = 'Couldn’t send that. Try again, or email hello@pnchy.app.';
           sendBtn.disabled = false;
+          form.classList.remove('is-sending');
           sendLabel.textContent = 'Send it';
           sendBtn.focus();
         }
