@@ -634,37 +634,45 @@
     .letter-signoff { margin-top: 1.6em !important; }
     .letter-form .letter-email-line { margin-top: 0.1em; }
 
-    /* A blank in the letter: a native <select> wrapped so it can carry a
-       check icon and a chevron (selects can't take pseudo-elements). */
+    /* A blank in the letter. Every blank (both dropdowns, business name,
+       email) is the same wrapper: the underline is the wrapper's bottom
+       border, and every control inside has the same fixed height and
+       line-height, so all underlines on a line sit at exactly the same
+       height whatever the browser does with form controls. */
     .blank {
       position: relative;
       display: inline-block;
       vertical-align: baseline;
+      line-height: 1.2;
       max-width: 100%;
       border-bottom: 2px dashed var(--soft);
       color: var(--soft);
-      transition: background-color .15s ease-out, color .15s ease-out,
-                  border-color .15s ease-out;
+      transition: border-color .15s ease-out;
     }
-    .blank select {
+    .blank select,
+    .blank input {
       appearance: none; -webkit-appearance: none;
+      display: inline-block;
+      vertical-align: baseline;
+      box-sizing: content-box;
+      height: 1.2em; line-height: 1.2em;
+      margin: 0; padding: 0 0.08em;
       font: inherit; letter-spacing: inherit; color: inherit;
-      background: transparent; border: 0; border-radius: inherit;
-      margin: 0;
-      padding: 0.04em 0.95em 0.06em 0.12em;
-      line-height: 1.2; /* keeps the underline close to the word */
+      background: transparent; border: 0; border-radius: 0;
       max-width: 100%;
-      text-overflow: ellipsis;
-      cursor: pointer;
       outline: none;
     }
+    .blank select { cursor: pointer; text-overflow: ellipsis; }
+    .blank:not(.is-picked) select { padding-right: 0.9em; } /* room for the chevron */
+    .blank input { caret-color: var(--soft); }
+    .blank input::placeholder { color: var(--soft); opacity: .9; font-style: italic; } /* ≈3.7:1, large text */
     /* keep the native option list readable on every OS */
     .blank option { color: var(--dark); background: var(--soft); }
 
-    .blank::after { /* chevron */
+    .blank--select:not(.is-picked)::after { /* chevron, only until something is picked */
       content: '';
       position: absolute;
-      right: 0.3em; top: 50%;
+      right: 0.2em; top: 50%;
       width: 0.5em; height: 0.5em;
       margin-top: -0.22em;
       background: currentColor;
@@ -674,37 +682,15 @@
     }
 
     /* Picked: the word stays egg white like the rest of the sentence; the
-       dashed blank line turns into a solid yellow underline. Dashed → solid
-       (plus the chosen word replacing the slash text) is the non-colour cue. */
-    .blank.is-picked {
-      border-bottom: 3px solid var(--yellow);
-    }
+       dashed blank line turns into a solid yellow underline and the chevron
+       goes away. Dashed → solid (plus the chosen word replacing the slash
+       text) is the non-colour cue. Same 2px weight as the dashed line so
+       nothing shifts vertically. */
+    .blank.is-picked { border-bottom-style: solid; border-bottom-color: var(--yellow); }
 
-    .blank-input {
-      font: inherit; letter-spacing: inherit;
-      color: var(--soft); caret-color: var(--soft);
-      background: transparent;
-      border: 0; border-bottom: 2px dashed var(--soft); border-radius: 0;
-      padding: 0.04em 0.12em 0.06em;
-      line-height: 1.2;
-      max-width: 100%;
-      outline: none;
-      vertical-align: baseline;
-    }
-    .blank-input::placeholder { color: var(--soft); opacity: .9; font-style: italic; } /* ≈3.7:1, large text */
-    .blank-input:focus { border-bottom-style: solid; }
-    .blank-input[aria-invalid="true"] { border-bottom-style: solid; border-bottom-width: 3px; }
-    /* blanks grow with what's typed; fixed widths where field-sizing isn't supported */
-    #letter-company { width: 7.5em; }
-    #letter-email { width: 9em; }
-    @supports (field-sizing: content) {
-      .blank-input { field-sizing: content; width: auto !important; min-width: 3em; }
-    }
-    .blank-input:focus-visible {
-      border-bottom: 3px solid var(--soft);
-      background: rgba(250, 247, 242, 0.12);
-      border-radius: 6px 6px 0 0;
-    }
+    .blank:has(input:focus) { border-bottom-style: solid; }
+    .blank:has(input:focus-visible) { background: rgba(250, 247, 242, 0.12); border-radius: 6px 6px 0 0; }
+    .blank:has([aria-invalid="true"]) { border-bottom-style: solid; }
 
     .blank:has(select:focus-visible),
     .letter-send:focus-visible,
@@ -712,7 +698,6 @@
       outline: 3px solid var(--soft);
       outline-offset: 4px;
     }
-    .blank:has(select[aria-invalid="true"]) { border-bottom-width: 3px; border-bottom-style: solid; }
 
     .letter-company[hidden] { display: none; }
 
@@ -1217,31 +1202,25 @@
         <p>Hi Pnchy Crew,</p>
 
         <p>
+          <!-- no whitespace inside blanks or between a blank and its comma -->
           I'm a potential
-          <span class="blank" data-blank>
-            <label class="sr-only" for="letter-role">I am a</label>
-            <select id="letter-role" name="pnchy_role" required aria-describedby="letter-error">
+          <span class="blank blank--select" data-blank><label class="sr-only" for="letter-role">I am a</label><select id="letter-role" name="pnchy_role" required aria-describedby="letter-error">
               <option value="" disabled selected>customer/business</option>
               <option value="customer">customer</option>
               <option value="business">business</option>
-            </select>
-          </span><span class="letter-company" id="letter-company-wrap" hidden>, from
-            <label class="sr-only" for="letter-company">Business name</label>
-            <input class="blank-input" id="letter-company" name="company" type="text"
+            </select></span><span class="letter-company" id="letter-company-wrap" hidden>, from
+            <span class="blank" data-blank><label class="sr-only" for="letter-company">Business name</label><input id="letter-company" name="company" type="text"
               autocomplete="organization" placeholder="business name"
-              aria-describedby="letter-error" /></span>,
+              aria-describedby="letter-error" /></span></span>,
           looking to help my local community get closer with Pnchy. I'd love to
-          <span class="blank" data-blank>
-            <label class="sr-only" for="letter-interest">I'd love to</label>
-            <select id="letter-interest" name="pnchy_interest" required aria-describedby="letter-error">
+          <span class="blank blank--select" data-blank><label class="sr-only" for="letter-interest">I'd love to</label><select id="letter-interest" name="pnchy_interest" required aria-describedby="letter-error">
               <option value="" disabled selected
                 data-long="learn more/sign up for early access/talk to your mom"
                 data-short="pick one">learn more/sign up for early access/talk to your mom</option>
               <option value="learn_more">learn more</option>
               <option value="early_access">sign up for early access</option>
               <option value="talk_to_your_mom">talk to your mom</option>
-            </select>
-          </span>
+            </select></span>
           and go on this crazy adventure with you.
         </p>
 
@@ -1249,9 +1228,9 @@
 
         <p class="letter-email-line">
           <label for="letter-email">Email:</label>
-          <input class="blank-input" id="letter-email" name="email" type="email"
+          <span class="blank" data-blank><input id="letter-email" name="email" type="email"
             autocomplete="email" inputmode="email" required
-            placeholder="you@email.com" aria-describedby="letter-error" />
+            placeholder="you@email.com" aria-describedby="letter-error" /></span>
         </p>
 
         <p class="letter-error" id="letter-error" role="alert" aria-live="assertive"></p>
@@ -1477,15 +1456,26 @@
       measurer.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';
       form.appendChild(measurer);
 
-      function fitSelect(sel) {
-        const cs = getComputedStyle(sel);
+      // Size a blank's control to its current text: the selected option, the
+      // typed value, or (when empty) the italic placeholder.
+      function fitControl(el) {
+        const cs = getComputedStyle(el);
+        let text, italic = false;
+        if (el.tagName === 'SELECT') {
+          text = el.options[el.selectedIndex].text;
+        } else {
+          text = el.value || el.placeholder;
+          italic = !el.value;
+        }
         measurer.style.font = cs.font;
+        measurer.style.fontStyle = italic ? 'italic' : cs.fontStyle;
         measurer.style.letterSpacing = cs.letterSpacing;
-        measurer.textContent = sel.options[sel.selectedIndex].text;
+        measurer.textContent = text;
+        // content-box: the width is just the text (padding sits outside it)
         const width = measurer.getBoundingClientRect().width
-          + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
+          + (el.tagName === 'SELECT' ? 0.5 : 0.06 * parseFloat(cs.fontSize)); // inputs: room for the caret
         // in em so the blank keeps fitting as the clamp()ed font size changes on resize
-        sel.style.width = (width / parseFloat(cs.fontSize) + 0.05).toFixed(3) + 'em';
+        el.style.width = (Math.ceil(width) / parseFloat(cs.fontSize)).toFixed(3) + 'em';
       }
 
       function applyPlaceholderLength() {
@@ -1495,14 +1485,14 @@
 
       function paint(sel) {
         const blank = sel.closest('[data-blank]');
-        blank.className = 'blank';
-        if (sel.value) blank.classList.add('is-picked');
-        fitSelect(sel);
+        blank.classList.toggle('is-picked', !!sel.value);
+        fitControl(sel);
       }
 
       function syncCompany() {
         const isBusiness = role.value === 'business';
         companyWrap.hidden = !isBusiness;
+        if (isBusiness) fitControl(company);
         company.required = isBusiness;
         if (!isBusiness) company.removeAttribute('aria-invalid');
       }
@@ -1512,7 +1502,7 @@
         if (!form.querySelector('[aria-invalid="true"]')) errorEl.textContent = '';
       }
 
-      function refit() { applyPlaceholderLength(); selects.forEach(paint); }
+      function refit() { applyPlaceholderLength(); selects.forEach(paint); [company, email].forEach(fitControl); }
 
       selects.forEach((sel) => {
         sel.addEventListener('change', () => {
@@ -1521,7 +1511,7 @@
           if (sel === role) syncCompany();
         });
       });
-      [company, email].forEach((input) => input.addEventListener('input', () => clearError(input)));
+      [company, email].forEach((input) => input.addEventListener('input', () => { clearError(input); fitControl(input); }));
 
       // stricter than type=email (which accepts "a@b"): needs a dot in the domain
       function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
