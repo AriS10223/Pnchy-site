@@ -28,24 +28,6 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Hand-added CSP (2026-09-28 pen test fix) — note before next Framer
-       re-export. Restricts script/style/img/connect origins to what this
-       page actually uses (self, GA/gtag, Google Fonts, framerusercontent
-       for OG images, the Supabase project + Cloudflare Worker behind the
-       search widget). Tested live via Chrome before shipping — no CSP
-       violations for the widget, GA, or Supabase calls.
-       NOTE: frame-ancestors is deliberately NOT set here — browsers only
-       honor that directive (and X-Frame-Options) via a real HTTP header,
-       which GitHub Pages can't send. Clickjacking protection needs the
-       site proxied through Cloudflare (nameserver change at the
-       registrar) with a Transform Rule adding the header; this meta tag
-       alone does not provide it.
-       2026-11-29: the hand-added letter sign-up form posts to the existing
-       Worker (already in connect-src) at /signup, which verifies a Cloudflare
-       Turnstile token before forwarding to HubSpot server-side. Turnstile
-       needs https://challenges.cloudflare.com in script-src and frame-src.
-       The browser never talks to HubSpot directly (no api.hsforms.com here).
-       form-action stays 'self' because the form never submits natively. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://pdcihinhmukhevuqvvcq.supabase.co https://pnchy-business-check.aryansarin-as.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <!-- Title/meta/JSON-LD/FAQ hand-edited for SEO (farmers-market vendor positioning) — re-apply after any Framer re-export; source of truth is structured-data.json + the #faq-section text, which must match word for word -->
   <title>Pnchy: QR Payments &amp; Loyalty for Farmers Market Vendors</title>
@@ -596,26 +578,20 @@
       letter-spacing: -0.04em; line-height: 1.2; color: var(--dark);
     }
 
-    /* ── LETTER SIGN-UP (hand-added 2026-11-29, replaces the Framer early-access
-       page; posts to HubSpot Forms API — re-apply after any Framer re-export) ──
-       Contrast notes: egg white on --red is 4.18:1, so every piece of text set
-       directly on the red is ≥24px (WCAG large text). A picked blank keeps its
-       egg-white word and swaps the dashed underline for a solid yellow one
-       (2.46:1 against the red, above the 1.5:1 a line needs to be seen); the
-       line style change marks the selection, never colour alone. */
-    .letter-section {
+    /* ── LETTER SIGN-UP ── */
+.letter-section {
       background: var(--red);
       color: var(--soft);
       padding: clamp(64px, 9vw, 112px) 20px;
       display: flex; justify-content: center;
-      scroll-margin-top: 64px; /* clears the fixed nav */
+      scroll-margin-top: 64px;
     }
     .letter-section ::selection { background: var(--soft); color: var(--red); }
 
     .letter {
       width: 760px; max-width: 100%;
       font-family: var(--serif);
-      font-size: clamp(24px, 2vw, 28px); /* = .card-heading max; 24px floor for contrast on red */
+      font-size: clamp(24px, 2vw, 28px);
       line-height: 1.75;
       letter-spacing: -0.02em;
     }
@@ -623,7 +599,7 @@
     .letter-head { text-align: center; margin-bottom: clamp(36px, 5vw, 56px); }
     .letter-head h2 {
       font-family: var(--serif); font-weight: 400;
-      font-size: clamp(32px, 4vw, 44px); /* = .faq-heading on desktop; 32px floor keeps it above the 24px letter text on phones */
+      font-size: clamp(32px, 4vw, 44px);
       letter-spacing: -0.04em; line-height: 1.1;
       text-wrap: balance;
     }
@@ -637,11 +613,6 @@
     .letter-signoff { margin-top: 1.6em !important; }
     .letter-form .letter-email-line { margin-top: 0.1em; }
 
-    /* A blank in the letter. Every blank (both dropdowns, business name,
-       email) is the same wrapper: the underline is the wrapper's bottom
-       border, and every control inside has the same fixed height and
-       line-height, so all underlines on a line sit at exactly the same
-       height whatever the browser does with form controls. */
     .blank {
       position: relative;
       display: inline-block;
@@ -666,13 +637,13 @@
       outline: none;
     }
     .blank select { cursor: pointer; text-overflow: ellipsis; }
-    .blank:not(.is-picked) select { padding-right: 0.9em; } /* room for the chevron */
+    .blank:not(.is-picked) select { padding-right: 0.9em; }
     .blank input { caret-color: var(--soft); }
-    .blank input::placeholder { color: var(--soft); opacity: .9; font-style: italic; } /* ≈3.7:1, large text */
-    /* keep the native option list readable on every OS */
+    .blank input::placeholder { color: var(--soft); opacity: .9; font-style: italic; }
+
     .blank option { color: var(--dark); background: var(--soft); }
 
-    .blank--select:not(.is-picked)::after { /* chevron, only until something is picked */
+    .blank--select:not(.is-picked)::after {
       content: '';
       position: absolute;
       right: 0.2em; top: 50%;
@@ -684,18 +655,13 @@
       pointer-events: none;
     }
 
-    /* Picked: the word stays egg white like the rest of the sentence; the
-       dashed blank line turns into a solid yellow underline and the chevron
-       goes away. Dashed → solid (plus the chosen word replacing the slash
-       text) is the non-colour cue. Same 2px weight as the dashed line so
-       nothing shifts vertically. */
     .blank.is-picked { border-bottom-style: solid; border-bottom-color: var(--yellow); }
 
     .blank:has(input:focus) { border-bottom-style: solid; }
-    /* typed business name / email get the same solid yellow line as a picked option */
+
     .blank:has(input:not(:placeholder-shown)) { border-bottom-style: solid; border-bottom-color: var(--yellow); }
     .blank:has(input:focus-visible) { background: rgba(250, 247, 242, 0.12); border-radius: 6px 6px 0 0; }
-    /* an error goes back to egg white so it doesn't read as "done" */
+
     .blank:has(input[aria-invalid="true"]),
     .blank:has(select[aria-invalid="true"]) { border-bottom-style: solid; border-bottom-color: var(--soft); }
 
@@ -715,7 +681,7 @@
     .letter-send-wrap { position: relative; display: inline-flex; }
     .letter-send {
       position: relative;
-      overflow: hidden; /* clips the glint to the pill */
+      overflow: hidden;
       isolation: isolate;
       display: inline-flex; align-items: center; gap: 10px;
       min-height: 48px;
@@ -732,11 +698,8 @@
     .letter-send:active { transform: scale(.98); }
     .letter-send[disabled] { opacity: .7; cursor: progress; }
 
-    /* "Ready to send" nudge: once every blank is filled, yellow dashes march
-       around the button and a glint sweeps across it. Hidden entirely for
-       prefers-reduced-motion; paused while the section is off screen. */
     .letter-ring {
-      position: absolute; inset: -3px; /* stroke sits flush against the outside of the pill */
+      position: absolute; inset: -3px;
       width: calc(100% + 6px); height: calc(100% + 6px);
       overflow: visible;
       pointer-events: none;
@@ -754,7 +717,7 @@
     }
     @keyframes letterMarch { to { stroke-dashoffset: -17; } }
 
-    .letter-send::before { /* glint */
+    .letter-send::before {
       content: '';
       position: absolute; inset: 0;
       z-index: -1;
@@ -1194,11 +1157,7 @@
     </div>
   </div>
 
-  <!-- LETTER SIGN-UP (hand-added 2026-11-29 — replaces the Framer early-access
-       page; the script near the end of <body> posts to the Worker's /signup
-       route, which checks Cloudflare Turnstile and forwards to HubSpot.
-       Re-apply after any Framer re-export, together with its CSS, script,
-       and the challenges.cloudflare.com entries in the CSP.) -->
+  <!-- LETTER SIGN-UP -->
   <section class="letter-section" id="early-access" aria-labelledby="letter-heading">
     <div class="letter">
       <header class="letter-head">
@@ -1210,7 +1169,6 @@
         <p>Hi Pnchy Crew,</p>
 
         <p>
-          <!-- no whitespace inside blanks or between a blank and its comma -->
           I'm a potential
           <span class="blank blank--select" data-blank><label class="sr-only" for="letter-role">I am a</label><select id="letter-role" name="pnchy_role" required aria-describedby="letter-error">
               <option value="" disabled selected>customer/business</option>
@@ -1241,7 +1199,6 @@
         <p class="letter-error" id="letter-error" role="alert" aria-live="assertive"></p>
 
         <div class="letter-actions">
-          <!-- Cloudflare Turnstile: invisible unless Cloudflare needs a quick check -->
           <div class="letter-turnstile" id="letter-turnstile"></div>
           <span class="letter-send-wrap">
             <svg class="letter-ring" aria-hidden="true" focusable="false"><rect /></svg>
@@ -1252,7 +1209,6 @@
           </span>
         </div>
 
-        <!-- honeypot: real people never see or fill this -->
         <div class="letter-hp" aria-hidden="true">
           <label for="letter-website">Leave this empty</label>
           <input id="letter-website" name="pnchy_hp_note" type="text" tabindex="-1" autocomplete="off" />
@@ -1433,15 +1389,8 @@
   </script>
 
   <script>
-    // Letter sign-up form (hand-added 2026-11-29; re-apply after any Framer
-    // re-export). Submits to the Worker's /signup route, which verifies a
-    // Cloudflare Turnstile token, validates the fields, and only then forwards
-    // to HubSpot with IDs kept in Worker secrets — so spam can't skip the gate
-    // by posting to HubSpot directly. No HubSpot tracking script or hutk cookie.
     (function () {
       const SIGNUP_URL = 'https://pnchy-business-check.aryansarin-as.workers.dev/signup';
-      // Public Turnstile site key (safe to commit). Its secret lives only in
-      // the Worker as TURNSTILE_SECRET.
       const TURNSTILE_SITE_KEY = '0x4AAAAAAGYmCs1XVSviIRCd';
 
       const form = document.getElementById('letter-form');
@@ -1456,14 +1405,11 @@
       const selects = [role, interest];
       const narrow = window.matchMedia('(max-width: 680px)');
 
-      // Size each select to its current text (native selects size to their widest option).
       const measurer = document.createElement('span');
       measurer.setAttribute('aria-hidden', 'true');
       measurer.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';
       form.appendChild(measurer);
 
-      // Size a blank's control to its current text: the selected option, the
-      // typed value, or (when empty) the italic placeholder.
       function fitControl(el) {
         const cs = getComputedStyle(el);
         let text, italic = false;
@@ -1477,10 +1423,8 @@
         measurer.style.fontStyle = italic ? 'italic' : cs.fontStyle;
         measurer.style.letterSpacing = cs.letterSpacing;
         measurer.textContent = text;
-        // content-box: the width is just the text (padding sits outside it)
         const width = measurer.getBoundingClientRect().width
-          + (el.tagName === 'SELECT' ? 0.5 : 0.06 * parseFloat(cs.fontSize)); // inputs: room for the caret
-        // in em so the blank keeps fitting as the clamp()ed font size changes on resize
+          + (el.tagName === 'SELECT' ? 0.5 : 0.06 * parseFloat(cs.fontSize));
         el.style.width = (Math.ceil(width) / parseFloat(cs.fontSize)).toFixed(3) + 'em';
       }
 
@@ -1489,11 +1433,6 @@
         ph.text = narrow.matches ? ph.dataset.short : ph.dataset.long;
       }
 
-      // Phones: the full "learn more/sign up for early access/talk to your
-      // mom" prompt doesn't fit, so the interest blank starts pre-selected on
-      // "sign up for early access" (tap the word to change it). Desktop keeps
-      // the full prompt. If the visitor never touched it and the screen
-      // widens past the phone breakpoint, it goes back to the prompt.
       let interestAutoDefault = false;
       function applyPhoneDefault() {
         if (narrow.matches && !interest.value) {
@@ -1520,24 +1459,22 @@
 
       selects.forEach((sel) => {
         sel.addEventListener('change', () => {
-          if (sel === interest) interestAutoDefault = false; // visitor chose it themselves
+          if (sel === interest) interestAutoDefault = false;
           paint(sel);
           clearError(sel);
         });
       });
       email.addEventListener('input', () => { clearError(email); fitControl(email); });
 
-      // stricter than type=email (which accepts "a@b"): needs a dot in the domain
       function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
 
-      // "Ready to send" nudge: marching dashes + glint once every blank is filled.
       const ringRect = form.querySelector('.letter-ring rect');
       function isComplete() {
         return !!role.value && !!interest.value
           && isEmail(email.value);
       }
       function syncReady() { form.classList.toggle('is-ready', isComplete()); }
-      function sizeRing() { // pill radius = half the ring's height
+      function sizeRing() {
         const h = ringRect.ownerSVGElement.getBoundingClientRect().height;
         if (h) ringRect.setAttribute('rx', ((h - 3) / 2).toFixed(1));
       }
@@ -1545,7 +1482,6 @@
       form.addEventListener('change', syncReady);
       if ('ResizeObserver' in window) new ResizeObserver(sizeRing).observe(sendBtn);
       sizeRing();
-      // only animate while the section is on screen
       const section = form.closest('.letter-section');
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([entry]) => section.classList.toggle('in-view', entry.isIntersecting))
@@ -1557,10 +1493,6 @@
       refit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
-      // ── Cloudflare Turnstile (spam gate) ──
-      // Loaded only when the letter scrolls near view or a field is touched,
-      // so other visitors never load it. Rendered "interaction-only": it stays
-      // invisible unless Cloudflare wants a quick human check.
       let tsWidget = null, tsToken = null, tsBroken = false, tsWaiters = [];
       function tsSettle(token) {
         tsToken = token;
@@ -1588,10 +1520,9 @@
         script.id = 'turnstile-api';
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=pnchyTurnstileReady';
         script.async = true;
-        script.onerror = () => { tsBroken = true; tsSettle(null); }; // e.g. blocked by an ad blocker
+        script.onerror = () => { tsBroken = true; tsSettle(null); };
         document.head.appendChild(script);
       }
-      // Resolve with a token, waiting briefly if the check is still running.
       function getTurnstileToken(timeoutMs) {
         if (tsToken) return Promise.resolve(tsToken);
         if (tsBroken) return Promise.resolve(null);
@@ -1601,11 +1532,10 @@
           setTimeout(() => resolve(tsToken), timeoutMs);
         });
       }
-      // Tokens are single-use: get a fresh one after every attempt.
       function resetTurnstile() {
         tsToken = null;
         if (tsWidget !== null && window.turnstile) {
-          try { window.turnstile.reset(tsWidget); } catch (err) { /* ignore */ }
+          try { window.turnstile.reset(tsWidget); } catch (err) {}
         }
       }
       if ('IntersectionObserver' in window) {
@@ -1618,7 +1548,7 @@
 
       const SEND_ERRORS = {
         verification: 'We couldn’t confirm you’re human. Refresh the page and try again.',
-        blocked: 'Our spam check didn’t load. If you use an ad or script blocker, allow challenges.cloudflare.com, or email hello@pnchy.app.',
+        blocked: 'Our spam check didn’t load. If you use an ad or script blocker, pause it for this page and try again, or email hello@pnchy.app.',
         tooMany: 'Too many tries. Give it a minute, then send it again.',
         invalid: 'Something in the letter didn’t look right. Check your email and try again.',
         generic: 'Couldn’t send that. Try again, or email hello@pnchy.app.',
@@ -1656,7 +1586,6 @@
         e.preventDefault();
         if (!validate()) return;
 
-        // Bots fill the hidden field; pretend it worked and send nothing.
         if (honeypot.value) { showSent(); return; }
 
         sendBtn.disabled = true;
