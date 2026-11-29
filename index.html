@@ -689,8 +689,12 @@
     .blank.is-picked { border-bottom-style: solid; border-bottom-color: var(--yellow); }
 
     .blank:has(input:focus) { border-bottom-style: solid; }
+    /* typed business name / email get the same solid yellow line as a picked option */
+    .blank:has(input:not(:placeholder-shown)) { border-bottom-style: solid; border-bottom-color: var(--yellow); }
     .blank:has(input:focus-visible) { background: rgba(250, 247, 242, 0.12); border-radius: 6px 6px 0 0; }
-    .blank:has([aria-invalid="true"]) { border-bottom-style: solid; }
+    /* an error goes back to egg white so it doesn't read as "done" */
+    .blank:has(input[aria-invalid="true"]),
+    .blank:has(select[aria-invalid="true"]) { border-bottom-style: solid; border-bottom-color: var(--soft); }
 
     .blank:has(select:focus-visible),
     .letter-send:focus-visible,
