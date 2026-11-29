@@ -596,9 +596,10 @@
     /* ── LETTER SIGN-UP (hand-added 2026-11-29, replaces the Framer early-access
        page; posts to HubSpot Forms API — re-apply after any Framer re-export) ──
        Contrast notes: egg white on --red is 4.18:1, so every piece of text set
-       directly on the red is ≥24px (WCAG large text). Picked chips carry a 2px
-       egg-white border so their shape reads on the red regardless of fill, and
-       a check icon + the chosen word mark the selection, never colour alone. */
+       directly on the red is ≥24px (WCAG large text). A picked blank keeps its
+       egg-white word and swaps the dashed underline for a solid yellow one
+       (2.46:1 against the red, above the 1.5:1 a line needs to be seen); the
+       line style change marks the selection, never colour alone. */
     .letter-section {
       background: var(--red);
       color: var(--soft);
@@ -643,14 +644,15 @@
       border-bottom: 2px dashed var(--soft);
       color: var(--soft);
       transition: background-color .15s ease-out, color .15s ease-out,
-                  border-color .15s ease-out, border-radius .15s ease-out;
+                  border-color .15s ease-out;
     }
     .blank select {
       appearance: none; -webkit-appearance: none;
       font: inherit; letter-spacing: inherit; color: inherit;
       background: transparent; border: 0; border-radius: inherit;
       margin: 0;
-      padding: 0.04em 1.05em 0.14em 0.12em;
+      padding: 0.04em 0.95em 0.06em 0.12em;
+      line-height: 1.2; /* keeps the underline close to the word */
       max-width: 100%;
       text-overflow: ellipsis;
       cursor: pointer;
@@ -671,37 +673,20 @@
       pointer-events: none;
     }
 
+    /* Picked: the word stays egg white like the rest of the sentence; the
+       dashed blank line turns into a solid yellow underline. Dashed → solid
+       (plus the chosen word replacing the slash text) is the non-colour cue. */
     .blank.is-picked {
-      border: 2px solid var(--soft);
-      border-radius: 100px;
-      background: var(--chip-bg);
-      color: var(--chip-fg);
+      border-bottom: 3px solid var(--yellow);
     }
-    .blank.is-picked select { padding: 0.06em 1.1em 0.08em 1.35em; }
-    .blank.is-picked::before { /* check */
-      content: '';
-      position: absolute;
-      left: 0.42em; top: 50%;
-      width: 0.6em; height: 0.6em;
-      margin-top: -0.3em;
-      background: currentColor;
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.9 9 9.8 3.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.9 9 9.8 3.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-      pointer-events: none;
-    }
-    /* fills: purple/yellow pass at any size; blue/green pass as large text
-       (chips are always ≥24px) */
-    .chip--yellow { --chip-bg: var(--yellow); --chip-fg: var(--dark); }
-    .chip--purple { --chip-bg: var(--purple); --chip-fg: var(--soft); }
-    .chip--blue   { --chip-bg: var(--blue);   --chip-fg: var(--soft); }
-    .chip--green  { --chip-bg: var(--green);  --chip-fg: var(--dark); }
 
     .blank-input {
       font: inherit; letter-spacing: inherit;
       color: var(--soft); caret-color: var(--soft);
       background: transparent;
       border: 0; border-bottom: 2px dashed var(--soft); border-radius: 0;
-      padding: 0.04em 0.12em 0.14em;
+      padding: 0.04em 0.12em 0.06em;
+      line-height: 1.2;
       max-width: 100%;
       outline: none;
       vertical-align: baseline;
@@ -759,18 +744,18 @@
        around the button and a glint sweeps across it. Hidden entirely for
        prefers-reduced-motion; paused while the section is off screen. */
     .letter-ring {
-      position: absolute; inset: -11px;
-      width: calc(100% + 22px); height: calc(100% + 22px);
+      position: absolute; inset: -3px; /* stroke sits flush against the outside of the pill */
+      width: calc(100% + 6px); height: calc(100% + 6px);
       overflow: visible;
       pointer-events: none;
-      opacity: 0; transform: scale(.94);
+      opacity: 0; transform: scale(1.06);
       transition: opacity .25s ease-out, transform .35s cubic-bezier(.16, 1, .3, 1);
     }
     .letter-ring rect {
       x: 1.5px; y: 1.5px;
       width: calc(100% - 3px); height: calc(100% - 3px);
       fill: none;
-      stroke: var(--yellow); stroke-width: 2.5;
+      stroke: var(--yellow); stroke-width: 3;
       stroke-dasharray: 10 7; stroke-linecap: round;
       animation: letterMarch .45s linear infinite;
       animation-play-state: paused;
@@ -1237,8 +1222,8 @@
             <label class="sr-only" for="letter-role">I am a</label>
             <select id="letter-role" name="pnchy_role" required aria-describedby="letter-error">
               <option value="" disabled selected>customer/business</option>
-              <option value="customer" data-chip="yellow">customer</option>
-              <option value="business" data-chip="purple">business</option>
+              <option value="customer">customer</option>
+              <option value="business">business</option>
             </select>
           </span><span class="letter-company" id="letter-company-wrap" hidden>, from
             <label class="sr-only" for="letter-company">Business name</label>
@@ -1252,9 +1237,9 @@
               <option value="" disabled selected
                 data-long="learn more/sign up for early access/talk to your mom"
                 data-short="pick one">learn more/sign up for early access/talk to your mom</option>
-              <option value="learn_more" data-chip="blue">learn more</option>
-              <option value="early_access" data-chip="yellow">sign up for early access</option>
-              <option value="talk_to_your_mom" data-chip="green">talk to your mom</option>
+              <option value="learn_more">learn more</option>
+              <option value="early_access">sign up for early access</option>
+              <option value="talk_to_your_mom">talk to your mom</option>
             </select>
           </span>
           and go on this crazy adventure with you.
@@ -1499,7 +1484,7 @@
         measurer.textContent = sel.options[sel.selectedIndex].text;
         const width = measurer.getBoundingClientRect().width
           + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
-        // in em so the chip keeps fitting as the clamp()ed font size changes on resize
+        // in em so the blank keeps fitting as the clamp()ed font size changes on resize
         sel.style.width = (width / parseFloat(cs.fontSize) + 0.05).toFixed(3) + 'em';
       }
 
@@ -1511,10 +1496,7 @@
       function paint(sel) {
         const blank = sel.closest('[data-blank]');
         blank.className = 'blank';
-        const opt = sel.options[sel.selectedIndex];
-        if (sel.value && opt.dataset.chip) {
-          blank.classList.add('is-picked', 'chip--' + opt.dataset.chip);
-        }
+        if (sel.value) blank.classList.add('is-picked');
         fitSelect(sel);
       }
 
