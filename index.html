@@ -39,8 +39,11 @@
        which GitHub Pages can't send. Clickjacking protection needs the
        site proxied through Cloudflare (nameserver change at the
        registrar) with a Transform Rule adding the header; this meta tag
-       alone does not provide it. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://pdcihinhmukhevuqvvcq.supabase.co https://pnchy-business-check.aryansarin-as.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+       alone does not provide it.
+       2026-11-29: added https://api.hsforms.com to connect-src for the
+       hand-added letter sign-up form (HubSpot Forms API, fetch POST —
+       form-action stays 'self' because the form never submits natively). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://framerusercontent.com https://www.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://pdcihinhmukhevuqvvcq.supabase.co https://pnchy-business-check.aryansarin-as.workers.dev https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.hsforms.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <!-- Title/meta/JSON-LD/FAQ hand-edited for SEO (farmers-market vendor positioning) — re-apply after any Framer re-export; source of truth is structured-data.json + the #faq-section text, which must match word for word -->
   <title>Pnchy: QR Payments &amp; Loyalty for Farmers Market Vendors</title>
   <meta name="description" content="Pnchy lets farmers market vendors take card, Apple Pay, Google Pay and cash by QR code, and turn first-time buyers into regulars. Now accepting founding vendors." />
@@ -590,6 +593,197 @@
       letter-spacing: -0.04em; line-height: 1.2; color: var(--dark);
     }
 
+    /* ── LETTER SIGN-UP (hand-added 2026-11-29, replaces the Framer early-access
+       page; posts to HubSpot Forms API — re-apply after any Framer re-export) ──
+       Contrast notes: egg white on --red is 4.18:1, so every piece of text set
+       directly on the red is ≥24px (WCAG large text). Picked chips carry a 2px
+       egg-white border so their shape reads on the red regardless of fill, and
+       a check icon + the chosen word mark the selection, never colour alone. */
+    .letter-section {
+      background: var(--red);
+      color: var(--soft);
+      padding: clamp(64px, 9vw, 112px) 20px;
+      display: flex; justify-content: center;
+      scroll-margin-top: 64px; /* clears the fixed nav */
+    }
+    .letter-section ::selection { background: var(--soft); color: var(--red); }
+
+    .letter {
+      width: 760px; max-width: 100%;
+      font-family: var(--serif);
+      font-size: clamp(24px, 2.6vw, 32px);
+      line-height: 1.75;
+      letter-spacing: -0.02em;
+    }
+
+    .letter-head { text-align: center; margin-bottom: clamp(36px, 5vw, 56px); }
+    .letter-head h2 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(36px, 5vw, 56px);
+      letter-spacing: -0.04em; line-height: 1.05;
+      text-wrap: balance;
+    }
+    .letter-head p {
+      font-style: italic;
+      font-size: clamp(24px, 2.6vw, 32px);
+      line-height: 1.3; margin-top: 6px;
+    }
+
+    .letter-form p + p { margin-top: 0.9em; }
+    .letter-signoff { margin-top: 1.6em !important; }
+
+    /* A blank in the letter: a native <select> wrapped so it can carry a
+       check icon and a chevron (selects can't take pseudo-elements). */
+    .blank {
+      position: relative;
+      display: inline-block;
+      vertical-align: baseline;
+      max-width: 100%;
+      border-bottom: 2px dashed var(--soft);
+      color: var(--soft);
+      transition: background-color .15s ease-out, color .15s ease-out,
+                  border-color .15s ease-out, border-radius .15s ease-out;
+    }
+    .blank select {
+      appearance: none; -webkit-appearance: none;
+      font: inherit; letter-spacing: inherit; color: inherit;
+      background: transparent; border: 0; border-radius: inherit;
+      margin: 0;
+      padding: 0.04em 1.05em 0.14em 0.12em;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      outline: none;
+    }
+    /* keep the native option list readable on every OS */
+    .blank option { color: var(--dark); background: var(--soft); }
+
+    .blank::after { /* chevron */
+      content: '';
+      position: absolute;
+      right: 0.3em; top: 50%;
+      width: 0.5em; height: 0.5em;
+      margin-top: -0.22em;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.25 6 8.25l4-4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.25 6 8.25l4-4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    .blank.is-picked {
+      border: 2px solid var(--soft);
+      border-radius: 100px;
+      background: var(--chip-bg);
+      color: var(--chip-fg);
+    }
+    .blank.is-picked select { padding: 0.06em 1.1em 0.08em 1.35em; }
+    .blank.is-picked::before { /* check */
+      content: '';
+      position: absolute;
+      left: 0.42em; top: 50%;
+      width: 0.6em; height: 0.6em;
+      margin-top: -0.3em;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.9 9 9.8 3.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4 4.9 9 9.8 3.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      pointer-events: none;
+    }
+    /* fills: purple/yellow pass at any size; blue/green pass as large text
+       (chips are always ≥24px) */
+    .chip--yellow { --chip-bg: var(--yellow); --chip-fg: var(--dark); }
+    .chip--purple { --chip-bg: var(--purple); --chip-fg: var(--soft); }
+    .chip--blue   { --chip-bg: var(--blue);   --chip-fg: var(--soft); }
+    .chip--green  { --chip-bg: var(--green);  --chip-fg: var(--dark); }
+
+    .blank-input {
+      font: inherit; letter-spacing: inherit;
+      color: var(--soft); caret-color: var(--soft);
+      background: transparent;
+      border: 0; border-bottom: 2px dashed var(--soft); border-radius: 0;
+      padding: 0.04em 0.12em 0.14em;
+      max-width: 100%;
+      outline: none;
+      vertical-align: baseline;
+    }
+    .blank-input::placeholder { color: var(--soft); opacity: .9; font-style: italic; } /* ≈3.7:1, large text */
+    .blank-input:focus { border-bottom-style: solid; }
+    .blank-input[aria-invalid="true"] { border-bottom-style: solid; border-bottom-width: 3px; }
+    /* blanks grow with what's typed; fixed widths where field-sizing isn't supported */
+    #letter-company { width: 7.5em; }
+    #letter-email { width: 9em; }
+    @supports (field-sizing: content) {
+      .blank-input { field-sizing: content; width: auto !important; min-width: 3em; }
+    }
+    .blank-input:focus-visible {
+      border-bottom: 3px solid var(--soft);
+      background: rgba(250, 247, 242, 0.12);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank:has(select:focus-visible),
+    .letter-send:focus-visible,
+    .letter-sent:focus-visible {
+      outline: 3px solid var(--soft);
+      outline-offset: 4px;
+    }
+    .blank:has(select[aria-invalid="true"]) { border-bottom-width: 3px; border-bottom-style: solid; }
+
+    .letter-company[hidden] { display: none; }
+
+    .letter-row {
+      display: flex; flex-wrap: wrap; align-items: baseline;
+      gap: 12px 20px;
+    }
+    .letter-send {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: 48px;
+      padding: 0 22px 0 24px;
+      border: 0; border-radius: 100px;
+      background: var(--soft); color: var(--dark);
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(22px, 2.2vw, 26px); letter-spacing: -0.02em;
+      cursor: pointer;
+      align-self: center;
+      transition: transform .15s ease-out, opacity .15s ease-out;
+    }
+    .letter-send svg { width: 0.85em; height: 0.85em; transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+    .letter-send:hover svg { transform: translateX(4px); }
+    .letter-send:active { transform: scale(.98); }
+    .letter-send[disabled] { opacity: .7; cursor: progress; }
+
+    .letter-error {
+      font-style: italic;
+      margin-top: 0.5em;
+    }
+    .letter-error:empty { display: none; }
+
+    .letter-hp {
+      position: absolute !important;
+      left: -10000px; width: 1px; height: 1px; overflow: hidden;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    .letter-sent { text-align: center; padding: 1em 0; outline: none; }
+    .letter-sent h3 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(36px, 5vw, 56px); letter-spacing: -0.04em; line-height: 1.1;
+    }
+    .letter-sent p { font-style: italic; margin-top: 0.4em; }
+    .letter-sent.is-entering { animation: letterIn .45s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes letterIn {
+      from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      to   { opacity: 1; transform: none; filter: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blank, .letter-send, .letter-send svg { transition: none; }
+      .letter-sent.is-entering { animation: none; }
+    }
+
     /* ── FAQ (hand-added for SEO — visible content matching the FAQPage schema) ── */
     .faq-section {
       background: var(--bg);
@@ -857,7 +1051,7 @@
   <!-- NAV -->
   <nav>
     <div class="nav-links">
-      <a href="https://pnchy.framer.website/early-access" class="pill-dark">Early Access</a>
+      <a href="#early-access" class="pill-dark early-access-scroll-link">Early Access</a>
       <a href="https://pnchy.framer.website/blog" class="pill-light">What is Pnchy up to?</a>
     </div>
     <div class="nav-links">
@@ -874,7 +1068,7 @@
   <div class="nav-drawer" id="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu">
     <button class="nav-drawer-close" id="nav-drawer-close" aria-label="Close menu">&times;</button>
     <div class="nav-drawer-links">
-      <a href="https://pnchy.framer.website/early-access">Early Access</a>
+      <a href="#early-access" class="early-access-scroll-link">Early Access</a>
       <a href="/petition">Nominate Your Shop</a>
       <a href="https://pnchy.framer.website/blog">What is Pnchy up to?</a>
       <a href="#faq-section" class="faq-scroll-link">Hold Up, What's Pnchy?</a>
@@ -967,6 +1161,75 @@
     </div>
   </div>
 
+  <!-- LETTER SIGN-UP (hand-added 2026-11-29 — replaces the Framer early-access
+       page; posts to the HubSpot Forms API from the script near the end of
+       <body>. Re-apply after any Framer re-export, together with its CSS,
+       script, and the api.hsforms.com entry in the CSP.) -->
+  <section class="letter-section" id="early-access" aria-labelledby="letter-heading">
+    <div class="letter">
+      <header class="letter-head">
+        <h2 id="letter-heading">Get in touch with us</h2>
+        <p>To help your community get closer.</p>
+      </header>
+
+      <form class="letter-form" id="letter-form" novalidate>
+        <p>Hi Pnchy Crew,</p>
+
+        <p>
+          I'm a potential
+          <span class="blank" data-blank>
+            <label class="sr-only" for="letter-role">I am a</label>
+            <select id="letter-role" name="pnchy_role" required aria-describedby="letter-error">
+              <option value="" disabled selected>customer/business</option>
+              <option value="customer" data-chip="yellow">customer</option>
+              <option value="business" data-chip="purple">business</option>
+            </select>
+          </span><span class="letter-company" id="letter-company-wrap" hidden>, from
+            <label class="sr-only" for="letter-company">Business name</label>
+            <input class="blank-input" id="letter-company" name="company" type="text"
+              autocomplete="organization" placeholder="business name"
+              aria-describedby="letter-error" /></span>,
+          looking to help my local community get closer with Pnchy. I'd love to
+          <span class="blank" data-blank>
+            <label class="sr-only" for="letter-interest">I'd love to</label>
+            <select id="letter-interest" name="pnchy_interest" required aria-describedby="letter-error">
+              <option value="" disabled selected
+                data-long="learn more/sign up for early access/talk to your mom"
+                data-short="pick one">learn more/sign up for early access/talk to your mom</option>
+              <option value="learn_more" data-chip="blue">learn more</option>
+              <option value="early_access" data-chip="yellow">sign up for early access</option>
+              <option value="talk_to_your_mom" data-chip="green">talk to your mom</option>
+            </select>
+          </span>
+          and go on this crazy adventure with you.
+        </p>
+
+        <p class="letter-signoff">Hit me up,</p>
+
+        <div class="letter-row">
+          <span>
+            <label for="letter-email">Email:</label>
+            <input class="blank-input" id="letter-email" name="email" type="email"
+              autocomplete="email" inputmode="email" required
+              placeholder="you@email.com" aria-describedby="letter-error" />
+          </span>
+          <button class="letter-send" type="submit">
+            <span class="letter-send-label">Send it</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <!-- honeypot: real people never see or fill this -->
+        <div class="letter-hp" aria-hidden="true">
+          <label for="letter-website">Website</label>
+          <input id="letter-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="letter-error" id="letter-error" role="alert" aria-live="assertive"></p>
+      </form>
+    </div>
+  </section>
+
   <!-- FAQ (hand-added for SEO — mirrors the FAQPage JSON-LD in <head> word for word; re-apply after any Framer re-export) -->
   <section class="faq-section" id="faq-section">
     <h2 class="faq-heading">Hold up, what's Pnchy?</h2>
@@ -1054,7 +1317,7 @@
       <span class="cta-pre">You made it this far.</span>
       <span class="cta-big">Sign up</span>
     </div>
-    <a href="https://pnchy.framer.website/early-access" class="pill-dark">Early Access</a>
+    <a href="#early-access" class="pill-dark early-access-scroll-link">Early Access</a>
   </div>
 
   <!-- FOOTER -->
@@ -1064,7 +1327,7 @@
         src="images/New_PNchy_Logo.png"
         alt="Pnchy" width="53" height="53" loading="lazy" />
       <div class="footer-links">
-        <a href="https://pnchy.framer.website/early-access" class="footer-link">Sign Up</a>
+        <a href="#early-access" class="footer-link early-access-scroll-link">Sign Up</a>
         <a href="https://pnchy.framer.website/blog" class="footer-link">What are y'all up to?</a>
         <a href="/privacy" class="footer-link">Privacy</a>
         <a href="/terms" class="footer-link">Terms of Use</a><!-- hand-added: re-add after any Framer re-export -->
@@ -1119,6 +1382,173 @@
           closeDrawer();
           document.getElementById('faq-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
+      });
+
+      // Early Access / Sign Up links scroll to the on-page letter form (hand-added 2026-11-29)
+      document.querySelectorAll('.early-access-scroll-link').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          closeDrawer();
+          const target = document.getElementById('early-access');
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          history.replaceState(null, '', '#early-access');
+          document.getElementById('letter-role').focus({ preventScroll: true });
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    // Letter sign-up form → HubSpot Forms API (hand-added 2026-11-29; re-apply
+    // after any Framer re-export). No HubSpot tracking script or hutk cookie
+    // is used, so this sets no cookies and doesn't touch the consent banner.
+    (function () {
+      // TODO(hubspot): fill in once the HubSpot account + form exist.
+      const HUBSPOT_PORTAL_ID = 'PORTAL_ID';
+      const HUBSPOT_FORM_GUID = 'FORM_GUID';
+      const HUBSPOT_ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/'
+        + HUBSPOT_PORTAL_ID + '/' + HUBSPOT_FORM_GUID;
+
+      const form = document.getElementById('letter-form');
+      if (!form) return;
+      const role = form.querySelector('#letter-role');
+      const interest = form.querySelector('#letter-interest');
+      const companyWrap = form.querySelector('#letter-company-wrap');
+      const company = form.querySelector('#letter-company');
+      const email = form.querySelector('#letter-email');
+      const honeypot = form.querySelector('#letter-website');
+      const errorEl = form.querySelector('#letter-error');
+      const sendBtn = form.querySelector('.letter-send');
+      const sendLabel = form.querySelector('.letter-send-label');
+      const selects = [role, interest];
+      const narrow = window.matchMedia('(max-width: 680px)');
+
+      // Size each select to its current text (native selects size to their widest option).
+      const measurer = document.createElement('span');
+      measurer.setAttribute('aria-hidden', 'true');
+      measurer.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';
+      form.appendChild(measurer);
+
+      function fitSelect(sel) {
+        const cs = getComputedStyle(sel);
+        measurer.style.font = cs.font;
+        measurer.style.letterSpacing = cs.letterSpacing;
+        measurer.textContent = sel.options[sel.selectedIndex].text;
+        const width = measurer.getBoundingClientRect().width
+          + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;
+        sel.style.width = Math.ceil(width) + 'px';
+      }
+
+      function applyPlaceholderLength() {
+        const ph = interest.options[0];
+        ph.text = narrow.matches ? ph.dataset.short : ph.dataset.long;
+      }
+
+      function paint(sel) {
+        const blank = sel.closest('[data-blank]');
+        blank.className = 'blank';
+        const opt = sel.options[sel.selectedIndex];
+        if (sel.value && opt.dataset.chip) {
+          blank.classList.add('is-picked', 'chip--' + opt.dataset.chip);
+        }
+        fitSelect(sel);
+      }
+
+      function syncCompany() {
+        const isBusiness = role.value === 'business';
+        companyWrap.hidden = !isBusiness;
+        company.required = isBusiness;
+        if (!isBusiness) company.removeAttribute('aria-invalid');
+      }
+
+      function clearError(el) {
+        el.removeAttribute('aria-invalid');
+        if (!form.querySelector('[aria-invalid="true"]')) errorEl.textContent = '';
+      }
+
+      function refit() { applyPlaceholderLength(); selects.forEach(paint); }
+
+      selects.forEach((sel) => {
+        sel.addEventListener('change', () => {
+          paint(sel);
+          clearError(sel);
+          if (sel === role) syncCompany();
+        });
+      });
+      [company, email].forEach((input) => input.addEventListener('input', () => clearError(input)));
+      narrow.addEventListener('change', refit);
+      refit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+
+      function fail(el, message) {
+        el.setAttribute('aria-invalid', 'true');
+        errorEl.textContent = message;
+        el.focus();
+        return false;
+      }
+
+      function validate() {
+        form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+        if (!role.value) return fail(role, 'Pick whether you’re a customer or a business first.');
+        if (role.value === 'business' && !company.value.trim()) return fail(company, 'Tell us the name of your business.');
+        if (!interest.value) return fail(interest, 'Pick what you’d love to do with us.');
+        if (!email.value.trim()) return fail(email, 'Add your email so we can hit you up.');
+        if (!email.checkValidity()) return fail(email, 'That email doesn’t look right. Check it and try again.');
+        errorEl.textContent = '';
+        return true;
+      }
+
+      function showSent() {
+        const sent = document.createElement('div');
+        sent.className = 'letter-sent is-entering';
+        sent.tabIndex = -1;
+        sent.setAttribute('role', 'status');
+        sent.innerHTML = '<h3>Letter received.</h3>'
+          + '<p>We’ll hit you up soon. <br>— The Pnchy Crew</p>';
+        form.replaceWith(sent);
+        sent.focus({ preventScroll: true });
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+
+        // Bots fill the hidden field; pretend it worked and send nothing.
+        if (honeypot.value) { showSent(); return; }
+
+        const fields = [
+          { objectTypeId: '0-1', name: 'email', value: email.value.trim() },
+          { objectTypeId: '0-1', name: 'pnchy_role', value: role.value },
+          { objectTypeId: '0-1', name: 'pnchy_interest', value: interest.value },
+        ];
+        if (role.value === 'business') {
+          fields.push({ objectTypeId: '0-1', name: 'company', value: company.value.trim() });
+        }
+
+        sendBtn.disabled = true;
+        sendLabel.textContent = 'Sending…';
+        try {
+          const res = await fetch(HUBSPOT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields,
+              context: { pageUri: location.href, pageName: document.title },
+            }),
+          });
+          if (!res.ok) throw new Error('HubSpot responded ' + res.status);
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'generate_lead', { pnchy_role: role.value, pnchy_interest: interest.value });
+          }
+          showSent();
+        } catch (err) {
+          console.error('[letter form]', err);
+          errorEl.textContent = 'Couldn’t send that. Try again, or email hello@pnchy.app.';
+          sendBtn.disabled = false;
+          sendLabel.textContent = 'Send it';
+          sendBtn.focus();
+        }
       });
     })();
   </script>
