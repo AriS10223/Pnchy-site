@@ -1489,6 +1489,22 @@
         ph.text = narrow.matches ? ph.dataset.short : ph.dataset.long;
       }
 
+      // Phones: the full "learn more/sign up for early access/talk to your
+      // mom" prompt doesn't fit, so the interest blank starts pre-selected on
+      // "sign up for early access" (tap the word to change it). Desktop keeps
+      // the full prompt. If the visitor never touched it and the screen
+      // widens past the phone breakpoint, it goes back to the prompt.
+      let interestAutoDefault = false;
+      function applyPhoneDefault() {
+        if (narrow.matches && !interest.value) {
+          interest.value = 'early_access';
+          interestAutoDefault = true;
+        } else if (!narrow.matches && interestAutoDefault) {
+          interest.value = '';
+          interestAutoDefault = false;
+        }
+      }
+
       function paint(sel) {
         const blank = sel.closest('[data-blank]');
         blank.classList.toggle('is-picked', !!sel.value);
@@ -1500,10 +1516,11 @@
         if (!form.querySelector('[aria-invalid="true"]')) errorEl.textContent = '';
       }
 
-      function refit() { applyPlaceholderLength(); selects.forEach(paint); fitControl(email); }
+      function refit() { applyPlaceholderLength(); applyPhoneDefault(); selects.forEach(paint); fitControl(email); syncReady(); }
 
       selects.forEach((sel) => {
         sel.addEventListener('change', () => {
+          if (sel === interest) interestAutoDefault = false; // visitor chose it themselves
           paint(sel);
           clearError(sel);
         });
