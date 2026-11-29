@@ -140,7 +140,14 @@ const SIGNUP_ACTION = "signup";
 const SIGNUP_MAX_BODY_BYTES = 4096;
 const SIGNUP_KEYS = new Set(["email", "pnchy_role", "pnchy_interest", "website", "turnstileToken"]);
 const SIGNUP_ROLES = new Set(["customer", "business"]);
-const SIGNUP_INTERESTS = new Set(["learn_more", "early_access", "talk_to_your_mom"]);
+// Site value -> HubSpot dropdown option internal name (HubSpot matches on
+// the internal name, which can't be renamed once created).
+const SIGNUP_INTEREST_TO_HUBSPOT = {
+  learn_more: "learn more",
+  early_access: "sign up for early access",
+  talk_to_your_mom: "talk to your mom",
+};
+const SIGNUP_INTERESTS = new Set(Object.keys(SIGNUP_INTEREST_TO_HUBSPOT));
 const SIGNUP_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function handleSignup(request, env, clientIp, corsHeaders) {
@@ -211,7 +218,7 @@ async function handleSignup(request, env, clientIp, corsHeaders) {
         fields: [
           { objectTypeId: "0-1", name: "email", value: email },
           { objectTypeId: "0-1", name: "pnchy_role", value: role },
-          { objectTypeId: "0-1", name: "pnchy_interest", value: interest },
+          { objectTypeId: "0-1", name: "pnchy_interest", value: SIGNUP_INTEREST_TO_HUBSPOT[interest] },
         ],
         context: { pageUri: "https://www.pnchy.app/", pageName: "Pnchy — letter sign-up" },
       }),
