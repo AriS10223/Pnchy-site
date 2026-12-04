@@ -487,25 +487,26 @@
     /* ── CIRCLES ── */
     .circles-wrap {
       background: var(--bg);
-      padding: 80px 20px;
+      padding: 80px 20px 44px;
       display: flex; flex-direction: column; align-items: center;
     }
 
     .circles {
       width: 960px; max-width: 100%;
       display: flex; justify-content: space-between;
-      gap: 20px; margin-bottom: 50px;
+      gap: 20px; margin-bottom: 92px;
     }
 
     .circle-col {
+      flex: 1 1 0; min-width: 0;
       display: flex; flex-direction: column; align-items: center; gap: 28px;
     }
 
     .ci {
       border-radius: 50%;
       object-fit: cover;
-      height: 312px; width: 307px;
-      max-width: 100%;
+      width: 100%; max-width: 307px; height: auto;
+      aspect-ratio: 1 / 1;
     }
 
     .cl {
@@ -539,10 +540,12 @@
     }
 
     .card {
-      flex: 1; height: 440px;
+      flex: 1 1 0; min-width: 0;
+      aspect-ratio: 23 / 33;
+      container-type: inline-size;
       background: var(--soft);
       border-radius: 20px;
-      padding: 40px;
+      padding: 0;
       position: relative;
       overflow: hidden;
     }
@@ -550,31 +553,31 @@
     .cp {
       position: absolute;
       top: 0; left: 0; width: 100%;
-      height: 330px;
+      height: 75%;
       object-fit: cover;
       object-position: top;
     }
 
     .card:first-child .cp {
-      top: 18px; height: 312px;
+      top: 4.09%; height: 70.91%;
     }
 
     .card-bottom {
       position: absolute;
-      top: 330px; bottom: 0; left: 0; right: 0;
+      top: 75%; bottom: 0; left: 0; right: 0;
       display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; z-index: 1;
       text-align: center;
     }
 
     .card-italic {
       font-family: var(--serif); font-style: italic;
-      font-size: clamp(14px, 1.4vw, 18px);
+      font-size: clamp(12px, 5.87cqw, 18px);
       letter-spacing: -0.02em; line-height: 1.2; color: var(--gray);
     }
 
     .card-heading {
       font-family: var(--serif); font-weight: 400;
-      font-size: clamp(20px, 2vw, 28px);
+      font-size: clamp(16px, 9.13cqw, 28px);
       letter-spacing: -0.04em; line-height: 1.2; color: var(--dark);
     }
 
@@ -945,8 +948,6 @@
 
     /* ── TABLET (1024px) ── */
     @media (max-width: 1024px) {
-      .cards { flex-wrap: wrap; justify-content: center; }
-      .card { flex: 0 0 calc(50% - 10px); min-width: 320px; }
       .footer-inner { flex-wrap: wrap; justify-content: center; gap: 20px; }
       .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
     }
@@ -966,15 +967,16 @@
       .mission p { font-size: 40px; }
       .mobile-br { display: block; }
 
-      .circles-wrap { padding: 40px 20px 60px; }
+      .circles-wrap { padding: 40px 20px 44px; }
       .circles { flex-direction: column; align-items: center; gap: 40px; height: auto; margin-bottom: 40px; }
-      .ci { width: 240px; height: 244px; }
+      .circle-col { flex: none; }
+      .ci { width: 240px; }
       .cl { font-size: 32px; height: auto; width: auto; }
-      .only-local { font-size: 40px; margin-top: 20px; display: block; }
+      .only-local { font-size: 40px; margin-top: 51px; display: block; }
 
       .cards { flex-direction: column; align-items: center; gap: 32px; padding: 0 20px; }
       .card { 
-        flex: none; width: 100%; max-width: 360px; height: auto; min-height: auto; 
+        flex: none; width: 100%; max-width: 360px; height: auto; min-height: auto; aspect-ratio: auto;
         padding: 24px; padding-bottom: 30px; 
         display: flex; flex-direction: column; align-items: center; gap: 20px; 
       }
@@ -1104,7 +1106,7 @@
   <div class="circles-wrap">
     <div class="circles">
       <div class="circle-col">
-        <img class="ci" src="images/circle-map.jpg" alt="Discover Local" width="700" height="700" />
+        <img class="ci" src="images/circle-discover.png" alt="Discover Local" width="700" height="700" />
         <span class="cl" style="color: var(--red);">Discover Local</span>
       </div>
       <div class="circle-col">
