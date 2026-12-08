@@ -345,6 +345,13 @@
     }
 
     .footer-cta a.email-btn:hover { opacity: .8; }
+    .site-copy {
+      font-family: var(--sans); font-size: 13px; line-height: 1.4;
+      color: #67615B; text-align: center;
+      padding: 32px 20px 40px;
+    }
+    .site-copy-links { margin-bottom: 2px; }
+    .site-copy-links a { display: inline-block; padding: 8px 4px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
     @media (max-width: 600px) {
       .reg-grid { grid-template-columns: 1fr; }
@@ -993,5 +1000,16 @@
     </div>
   </div>
 
+  <div class="site-copy">
+    <p class="site-copy-links"><a href="mailto:hello@pnchy.app">Contact</a><span aria-hidden="true"> &middot; </span><a href="/#cookie-choices">Your cookie choices</a></p>
+    <p>&copy; <span class="footer-year">2026</span> Pnchy, LLC. All rights reserved.</p>
+  </div>
+
+  <script>
+    (function () {
+      var y = new Date().getFullYear();
+      if (y > 2026) Array.prototype.forEach.call(document.querySelectorAll('.footer-year'), function (el) { el.textContent = String(y); });
+    })();
+  </script>
 </body>
 </html>

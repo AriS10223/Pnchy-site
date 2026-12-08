@@ -408,9 +408,15 @@
       object-fit: contain;
     }
 
+    .footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .footer-copy { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: #67615B; }
+
     .footer-links {
-      display: flex; gap: 40px; align-items: center;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
     }
+    .footer-links-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 32px; }
+    .footer-links-legal .footer-link { font-size: 15px; color: #67615B; }
+    button.footer-link { background: none; border: 0; padding: 0; cursor: pointer; }
 
     .footer-link {
       font-family: var(--serif); font-size: 17px;
@@ -429,7 +435,8 @@
 
     @media (max-width: 1024px) {
       .footer-inner { flex-wrap: wrap; justify-content: center; gap: 20px; }
-      .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
+      .footer-links { align-items: center; }
+      .footer-links-row { justify-content: center; }
     }
 
     /* ── MOBILE (680px) ── */
@@ -492,7 +499,10 @@
 
       /* Footer is dropped on mobile — its links (Sign Up, blog, Privacy,
          Sike) already live in the hamburger drawer above. */
-      footer { display: none; }
+      .footer-logo-img, .footer-links { display: none; }
+      .footer-inner { min-height: 0; padding: 20px 0; justify-content: center; }
+      .footer-brand { align-items: center; }
+      .footer-copy { text-align: center; }
 
       .cookie-banner { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
       .cookie-actions { justify-content: stretch; }
@@ -626,15 +636,26 @@
   <!-- FOOTER -->
   <footer>
     <div class="footer-inner">
-      <img class="footer-logo-img"
-        src="images/New_PNchy_Logo.png"
-        alt="Pnchy" width="53" height="53" loading="lazy" />
+      <div class="footer-brand">
+        <img class="footer-logo-img"
+          src="images/New_PNchy_Logo.png"
+          alt="Pnchy" width="53" height="53" loading="lazy" />
+        <p class="footer-copy">&copy; <span class="footer-year">2026</span> Pnchy, LLC. All rights reserved.</p>
+      </div>
       <div class="footer-links">
-        <a href="/#early-access" class="footer-link">Sign Up</a>
-        <a href="https://pnchy.framer.website/blog" class="footer-link">What are y'all up to?</a>
-        <a href="/privacy" class="footer-link">Privacy</a>
-        <a href="/terms" class="footer-link">Terms of Use</a>
-        <a href="/404" class="footer-link">Sike</a>
+        <div class="footer-links-row">
+          <a href="/#early-access" class="footer-link">Sign Up</a>
+          <a href="/petition" class="footer-link">Nominate Your Shop</a>
+          <a href="/#faq-section" class="footer-link">Hold Up, What's Pnchy?</a>
+          <a href="https://pnchy.framer.website/blog" class="footer-link">What are y'all up to?</a>
+          <a href="mailto:hello@pnchy.app" class="footer-link">Contact</a>
+          <a href="/404" class="footer-link">Sike</a>
+        </div>
+        <div class="footer-links-row footer-links-legal">
+          <a href="/privacy" class="footer-link">Privacy</a>
+          <a href="/terms" class="footer-link">Terms of Use</a>
+          <button type="button" class="footer-link footer-cookie-link">Your cookie choices</button>
+        </div>
       </div>
     </div>
   </footer>
@@ -708,6 +729,8 @@
       // once "Decline" is clicked the banner otherwise never reappears.
       window.pnchyShowCookieBanner = showBanner;
 
+      document.querySelectorAll('.footer-cookie-link').forEach(function (btn) { btn.addEventListener('click', showBanner); });
+
       acceptBtn.addEventListener('click', () => {
         try { localStorage.setItem(CONSENT_KEY, 'granted'); } catch (e) {}
         if (typeof gtag === 'function') {
@@ -724,6 +747,12 @@
         }
         hideBanner();
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      var y = new Date().getFullYear();
+      if (y > 2026) Array.prototype.forEach.call(document.querySelectorAll('.footer-year'), function (el) { el.textContent = String(y); });
     })();
   </script>
 </body>

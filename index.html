@@ -1259,9 +1259,15 @@
       object-fit: contain;
     }
 
+    .footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .footer-copy { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: #67615B; }
+
     .footer-links {
-      display: flex; gap: 40px; align-items: center;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
     }
+    .footer-links-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 32px; }
+    .footer-links-legal .footer-link { font-size: 15px; color: #67615B; }
+    button.footer-link { background: none; border: 0; padding: 0; cursor: pointer; }
 
     .footer-link {
       font-family: var(--serif); font-size: 17px;
@@ -1282,7 +1288,8 @@
     /* ── TABLET (1024px) ── */
     @media (max-width: 1024px) {
       .footer-inner { flex-wrap: wrap; justify-content: center; gap: 20px; }
-      .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
+      .footer-links { align-items: center; }
+      .footer-links-row { justify-content: center; }
     }
 
     /* ── MOBILE (680px) ── */
@@ -1328,8 +1335,11 @@
 
       .footer-inner { flex-direction: column-reverse; gap: 40px; }
       .footer-logo-img { display: block; align-self: center; width: 70px; height: 70px; }
-      .footer-links { flex-direction: column-reverse; gap: 0; text-align: center; }
-      .footer-link { padding: 12px 16px; } /* 44px+ tap target */
+      .footer-brand { align-items: center; }
+      .footer-copy { text-align: center; }
+      .footer-links { gap: 8px; text-align: center; }
+      .footer-links-row { flex-direction: column; align-items: center; gap: 0; }
+      .footer-link, button.footer-link { padding: 12px 16px; } /* 44px+ tap target */
 
       .cookie-banner { flex-direction: column; align-items: stretch; gap: 16px; padding: 20px; }
       .cookie-actions { justify-content: stretch; }
@@ -1982,15 +1992,26 @@
   <!-- FOOTER -->
   <footer>
     <div class="footer-inner">
-      <img class="footer-logo-img"
-        src="images/New_PNchy_Logo.png"
-        alt="Pnchy" width="53" height="53" loading="lazy" />
+      <div class="footer-brand">
+        <img class="footer-logo-img"
+          src="images/New_PNchy_Logo.png"
+          alt="Pnchy" width="53" height="53" loading="lazy" />
+        <p class="footer-copy">&copy; <span class="footer-year">2026</span> Pnchy, LLC. All rights reserved.</p>
+      </div>
       <div class="footer-links">
-        <a href="#early-access" class="footer-link early-access-scroll-link">Sign Up</a>
-        <a href="https://pnchy.framer.website/blog" class="footer-link">What are y'all up to?</a>
-        <a href="/privacy" class="footer-link">Privacy</a>
-        <a href="/terms" class="footer-link">Terms of Use</a><!-- hand-added: re-add after any Framer re-export -->
-        <a href="/404" class="footer-link">Sike</a>
+        <div class="footer-links-row">
+          <a href="#early-access" class="footer-link early-access-scroll-link">Sign Up</a>
+          <a href="/petition" class="footer-link">Nominate Your Shop</a>
+          <a href="#faq-section" class="footer-link faq-scroll-link">Hold Up, What's Pnchy?</a>
+          <a href="https://pnchy.framer.website/blog" class="footer-link">What are y'all up to?</a>
+          <a href="mailto:hello@pnchy.app" class="footer-link">Contact</a>
+          <a href="/404" class="footer-link">Sike</a>
+        </div>
+        <div class="footer-links-row footer-links-legal">
+          <a href="/privacy" class="footer-link">Privacy</a>
+          <a href="/terms" class="footer-link">Terms of Use</a>
+          <button type="button" class="footer-link footer-cookie-link">Your cookie choices</button>
+        </div>
       </div>
     </div>
   </footer>
@@ -2453,6 +2474,12 @@
       // once "Decline" is clicked the banner otherwise never reappears.
       window.pnchyShowCookieBanner = showBanner;
 
+      document.querySelectorAll('.footer-cookie-link').forEach((btn) => btn.addEventListener('click', showBanner));
+      if (location.hash === '#cookie-choices') {
+        showBanner();
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+
       acceptBtn.addEventListener('click', () => {
         try { localStorage.setItem(CONSENT_KEY, 'granted'); } catch (e) {}
         if (typeof gtag === 'function') {
@@ -2469,6 +2496,12 @@
         }
         hideBanner();
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      var y = new Date().getFullYear();
+      if (y > 2026) Array.prototype.forEach.call(document.querySelectorAll('.footer-year'), function (el) { el.textContent = String(y); });
     })();
   </script>
 </body>
