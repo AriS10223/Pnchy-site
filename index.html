@@ -100,7 +100,7 @@
           "name": "Founding vendor",
           "price": "0",
           "priceCurrency": "USD",
-          "description": "Founding vendors pay no Pnchy fee. Card and bank payments still carry an estimate of Stripe's processing cost, with no Pnchy markup."
+          "description": "Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry an estimate of Stripe's processing cost, with no Pnchy markup."
         },
         {
           "@type": "Offer",
@@ -227,7 +227,7 @@
           "name": "What does Pnchy cost for vendors?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Founding vendors pay no Pnchy fee. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost."
+            "text": "Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost."
           }
         },
         {
@@ -275,7 +275,7 @@
           "name": "How is Pnchy different from Square, Shopify POS or Toast?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors. It does not replace inventory or register features."
+            "text": "Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors in their first year, starting at their first sale. It does not replace inventory or register features."
           }
         }
       ]
@@ -818,6 +818,77 @@
     .mobile-br { display: none; }
 
     /* ── CIRCLES ── */
+    /* ── EARLY PERKS ── */
+    .perks { background: var(--bg); padding: 0 20px 86px; }
+    .perks h2 {
+      font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 44px);
+      letter-spacing: -0.04em; line-height: 1.1; text-align: center; text-wrap: balance;
+      margin-bottom: 40px;
+    }
+    .perks-cards { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 24px; max-width: 960px; margin: 0 auto; }
+    .perk-card {
+      display: flex; flex-direction: column; padding: 28px 24px;
+      background: var(--soft); border: 2px solid var(--dark); border-radius: 14px;
+    }
+    .perk-head { display: block; margin: 0 auto 16px; height: 190px; width: auto; max-width: 100%; object-fit: contain; }
+    .perk-card h3 {
+      font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; text-align: center; text-wrap: balance;
+    }
+    .perk-lead {
+      font-family: var(--sans); font-size: 16px; line-height: 1.6; text-align: center; text-wrap: balance;
+      margin-top: 10px; padding-bottom: 18px; border-bottom: 2px dashed var(--dark);
+    }
+    .perk-list { list-style: none; margin: 22px 0 28px; display: grid; gap: 20px; }
+    .perk { display: flex; align-items: flex-start; gap: 14px; --pnch: var(--purple); }
+    .perk:nth-child(5n+2) { --pnch: var(--green); }
+    .perk:nth-child(5n+3) { --pnch: var(--yellow); }
+    .perk:nth-child(5n+4) { --pnch: var(--blue); }
+    .perk:nth-child(5n+5) { --pnch: var(--red); }
+    .perk::before {
+      content: ''; flex: none; width: 20px; height: 20px; margin-top: 4px; border-radius: 50%;
+      background: var(--pnch); border: 2px solid var(--dark);
+    }
+    .perk-text { flex: 1; min-width: 0; }
+    .perk strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 25px; line-height: 1.15; text-wrap: balance; }
+    .perk p { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--gray); margin-top: 4px; }
+    .perk a { color: var(--dark); text-decoration: underline; text-underline-offset: 3px; }
+    .perk-zero { font-size: 1.6em; line-height: .8; }
+    .perk-art { flex: none; width: 112px; height: auto; align-self: center; }
+    .perk-art--bag { width: 58px; margin: 0 27px; }
+    .perk .perk-more { font-family: var(--serif); font-style: italic; font-size: 25px; line-height: 1.15; }
+    .perk-stamp {
+      position: relative; margin-left: -74px; padding: 4px 9px; transform: translateY(5px) rotate(-12deg); align-self: center;
+      pointer-events: none; /* sits over "+ more", which must stay clickable */
+      font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: #9E423C; border: 3px double #9E423C; border-radius: 4px;
+    }
+    .perk-card--shop .perk:last-child .perk-text { flex: none; }
+    .perk-card--shop .perk:last-child::before { background: transparent; border-style: dashed; }
+    .perks-cta { box-shadow: inset 0 0 0 1.5px rgba(61, 53, 48, 0.3); }
+    .perks a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .perks .will-punch .perk::before { background: transparent; border-style: dashed; }
+    .perks .will-punch.punched .perk::before { animation: perkPunch .4s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: var(--delay, 0s); }
+    .perks .will-punch.punched .perk:nth-child(2) { --delay: .16s; }
+    .perks .will-punch.punched .perk:nth-child(3) { --delay: .32s; }
+    .perks .will-punch.punched .perk:nth-child(4) { --delay: .48s; }
+    .perks .will-punch.punched .perk:nth-child(5) { --delay: .64s; }
+    .perks .perk-card--shop.punched .perk:last-child::before { animation: none; }
+    @keyframes perkPunch {
+      from { transform: scale(1.7); background: var(--pnch); border-style: solid; }
+      to   { transform: scale(1); background: var(--pnch); border-style: solid; }
+    }
+    @media (max-width: 900px) {
+      .perks-cards { grid-template-columns: minmax(0, 520px); justify-content: center; }
+    }
+    @media (max-width: 680px) {
+      .perk-card { padding: 24px 18px; }
+      .perk-head { height: 150px; }
+      .perk-art { display: none; }
+      /* One card, following the "I run a shop / I shop local" tabs. Without JS the tabs stay hidden and both show. */
+      body:has(.problem-tabs:not([hidden]) #problem-tab-shop[aria-selected="true"]) .perk-card--shopper,
+      body:has(.problem-tabs:not([hidden]) #problem-tab-shopper[aria-selected="true"]) .perk-card--shop { display: none; }
+    }
+
     .circles-wrap {
       background: var(--bg);
       padding: 80px 20px 86px;
@@ -1487,7 +1558,7 @@
             </li>
             <li class="problem-stat">
               <span class="problem-figure">$0</span>
-              <p>Pnchy fee for founding vendors. You only pay Stripe's processing cost.</p>
+              <p>Pnchy fee for a founding vendor's first year, from the first sale. You only pay Stripe's processing cost.</p>
             </li>
           </ul>
           <a href="#early-access" class="problem-cta early-access-scroll-link" data-role="business"><span class="problem-cta-roll"><span>Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -1593,19 +1664,20 @@
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var phone = window.matchMedia('(max-width: 680px)');
 
-      Array.prototype.forEach.call(document.querySelectorAll('.problem-cta'), function (cta) {
-        cta.addEventListener('click', function () {
-          var role = document.getElementById('letter-role');
-          if (!role || !cta.getAttribute('data-role')) return;
-          role.value = cta.getAttribute('data-role');
+      // Delegated, so buttons further down the page (early perks) work too.
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest('[data-role], .problem-cta');
+        if (!link) return;
+        var role = document.getElementById('letter-role');
+        if (role && link.getAttribute('data-role')) {
+          role.value = link.getAttribute('data-role');
           role.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        cta.addEventListener('click', function () {
-          cta.classList.remove('is-going');
-          void cta.offsetWidth;
-          cta.classList.add('is-going');
-          setTimeout(function () { cta.classList.remove('is-going'); }, 1500);
-        });
+        }
+        if (!link.classList.contains('problem-cta')) return;
+        link.classList.remove('is-going');
+        void link.offsetWidth;
+        link.classList.add('is-going');
+        setTimeout(function () { link.classList.remove('is-going'); }, 1500);
       });
 
       function runCount(el) {
@@ -1839,6 +1911,82 @@
   </div>
   </template>
 
+  <!-- EARLY PERKS (hand-added; re-apply after a Framer re-export) -->
+  <section class="perks" id="early-perks" aria-labelledby="perks-heading">
+    <h2 id="perks-heading">What does early access give me?</h2>
+    <div class="perks-cards">
+      <div class="perk-card perk-card--shop">
+        <img class="perk-head" src="images/early-shop.png" width="360" height="383" alt="" loading="lazy" />
+        <h3>Get in first. We build it with you.</h3>
+        <p class="perk-lead">For shops joining now: our team stays close while you find your regulars.</p>
+        <ul class="perk-list">
+          <li class="perk">
+            <div class="perk-text"><strong><span class="perk-zero">$0</span> Pnchy fees for a year</strong>
+              <p>Your year starts at your first sale. You only pay Stripe's processing cost.</p></div>
+          </li>
+          <li class="perk">
+            <div class="perk-text"><strong>A punch card made for your shop</strong>
+              <p>We design it to look like your place.</p></div>
+            <img class="perk-art" src="images/early-card.png" width="280" height="162" alt="" loading="lazy" />
+          </li>
+          <li class="perk">
+            <div class="perk-text"><strong>Campaigns planned together</strong>
+              <p>We help you write the emails about your next sale or event.</p></div>
+          </li>
+          <li class="perk">
+            <div class="perk-text"><strong>Your numbers, explained</strong>
+              <p>We go through your sales and busy hours, then suggest what to try.</p></div>
+            <img class="perk-art" src="images/early-numbers.png" width="280" height="155" alt="" loading="lazy" />
+          </li>
+          <li class="perk">
+            <div class="perk-text"><strong>A say in what we build</strong>
+              <p>Tell us what your shop needs. It shapes what comes next.</p></div>
+          </li>
+          <li class="perk">
+            <div class="perk-text"><a href="#early-access" class="perk-more early-access-scroll-link" data-role="business" aria-label="+ more perks, get early access">+ more</a></div>
+            <span class="perk-stamp" aria-hidden="true">Confidential</span>
+          </li>
+        </ul>
+        <a href="#early-access" class="problem-cta perks-cta early-access-scroll-link" data-role="business"><span class="problem-cta-roll"><span>Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span><span aria-hidden="true">Get early access</span></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+
+      <div class="perk-card perk-card--shopper">
+        <img class="perk-head" src="images/early-area.png" width="440" height="301" alt="" loading="lazy" />
+        <h3>Your block, before everyone else.</h3>
+        <p class="perk-lead">For shoppers joining now: a head start, and a hand in where Pnchy goes next.</p>
+        <ul class="perk-list">
+          <li class="perk">
+            <div class="perk-text"><strong>First in line for rewards</strong>
+              <p>Start collecting Pnches while Pnchy is still new, before it's everywhere.</p></div>
+            <img class="perk-art perk-art--bag" src="images/early-bag.png" width="150" height="255" alt="" loading="lazy" />
+          </li>
+          <li class="perk">
+            <div class="perk-text"><strong>Help pick the spots</strong>
+              <p><a href="/petition">Nominate the spots</a> you want on Pnchy.</p></div>
+          </li>
+        </ul>
+        <a href="#early-access" class="problem-cta perks-cta early-access-scroll-link" data-role="customer"><span class="problem-cta-roll"><span>Bring Pnchy to your block</span><span aria-hidden="true">Bring Pnchy to your block</span><span aria-hidden="true">Bring Pnchy to your block</span><span aria-hidden="true">Bring Pnchy to your block</span><span aria-hidden="true">Bring Pnchy to your block</span></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      // Punch the dots in once, when a card scrolls into view. Without JS they are already punched.
+      if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('punched');
+          seen.unobserve(entry.target);
+        });
+      }, { threshold: 0.35 });
+      Array.prototype.forEach.call(document.querySelectorAll('.perk-card'), function (card) {
+        card.classList.add('will-punch');
+        seen.observe(card);
+      });
+    })();
+  </script>
+
   <!-- LETTER SIGN-UP -->
   <section class="letter-section" id="early-access" aria-labelledby="letter-heading">
     <div class="letter">
@@ -1927,7 +2075,7 @@
 
       <details class="faq-item">
         <summary class="faq-question">What does Pnchy cost for vendors?</summary>
-        <p class="faq-answer">Founding vendors pay no Pnchy fee. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost.</p>
+        <p class="faq-answer">Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost.</p>
       </details>
 
       <details class="faq-item">
@@ -1957,7 +2105,7 @@
 
       <details class="faq-item">
         <summary class="faq-question">How is Pnchy different from Square, Shopify POS or Toast?</summary>
-        <p class="faq-answer">Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors. It does not replace inventory or register features.</p>
+        <p class="faq-answer">Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors in their first year, starting at their first sale. It does not replace inventory or register features.</p>
       </details>
 
     </div>
