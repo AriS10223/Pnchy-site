@@ -48,7 +48,7 @@
           "name": "Founding vendor",
           "price": "0",
           "priceCurrency": "USD",
-          "description": "Founding vendors pay no Pnchy fee. Card and bank payments still carry an estimate of Stripe's processing cost, with no Pnchy markup."
+          "description": "Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry an estimate of Stripe's processing cost, with no Pnchy markup."
         },
         {
           "@type": "Offer",
@@ -175,7 +175,7 @@
           "name": "What does Pnchy cost for vendors?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Founding vendors pay no Pnchy fee. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost."
+            "text": "Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry the processing cost charged by Stripe, our payment processor. Pnchy adds no markup on top: the amount deducted is an estimate of Stripe's processing cost. Cash payments carry no processing cost."
           }
         },
         {
@@ -223,7 +223,7 @@
           "name": "How is Pnchy different from Square, Shopify POS or Toast?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors. It does not replace inventory or register features."
+            "text": "Square, Shopify POS and Toast are full point-of-sale systems with registers, inventory and, in many plans, hardware and monthly fees. Pnchy is a lighter layer built for a stall: a QR code and a web page for payment with loyalty included, no card reader needed, and no Pnchy fee for founding vendors in their first year, starting at their first sale. It does not replace inventory or register features."
           }
         }
       ]

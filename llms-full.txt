@@ -35,7 +35,7 @@ Pnchy (pronounced "punchy") is a QR payment and loyalty platform for farmers mar
 
 ## Pricing
 
-Founding vendors pay no Pnchy fee. Card and bank payments carry the processing cost charged by Stripe; Pnchy deducts an estimate of that cost and adds no markup. Cash payments carry no processing cost. No other Pnchy pricing is published yet.
+Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments carry the processing cost charged by Stripe; Pnchy deducts an estimate of that cost and adds no markup. Cash payments carry no processing cost. No other Pnchy pricing is published yet.
 
 ## Pnchy Pro
 
@@ -43,7 +43,9 @@ Optional subscription for vendors, $3.99 per month or $35.99 per year at US pric
 
 ## Founding vendors
 
-Pnchy is accepting founding vendors across North America. Apply at https://www.pnchy.app/#early-access. No other perks, limits or deadlines are published.
+Pnchy is accepting founding vendors across North America. Apply at https://www.pnchy.app/#early-access. Early perks for shops: no Pnchy fee for the first year from the first sale, a punch card designed for the shop, help planning campaigns, a walk through their sales numbers, and a say in what gets built.
+
+Early perks for shoppers: earn rewards at Pnchy shops before it is widespread, and nominate local spots.
 
 ## Comparison with alternatives
 
@@ -51,7 +53,7 @@ Figures below come from each vendor's public pricing pages as of 2026-11-04. Ven
 
 | Product | What it is | Published in-person card rate and plan (as of 2026-11-04) | Source |
 |---|---|---|---|
-| Pnchy | QR payment and loyalty layer for stalls and pop-ups; web-page checkout and Tap to Pay, no reader needed | Founding vendors: no Pnchy fee; estimate of Stripe processing cost deducted on card and bank payments. Optional Pro: $3.99/mo or $35.99/yr | https://www.pnchy.app |
+| Pnchy | QR payment and loyalty layer for stalls and pop-ups; web-page checkout and Tap to Pay, no reader needed | Founding vendors: no Pnchy fee for the first year from their first sale; estimate of Stripe processing cost deducted on card and bank payments. Optional Pro: $3.99/mo or $35.99/yr | https://www.pnchy.app |
 | Square | General POS with hardware, inventory, online store | Free plan: 2.6% + 15¢, no monthly fee. Plus: $49/mo per location, 2.5% + 15¢, lists a loyalty program. Premium: $149/mo, 2.4% + 15¢ | https://squareup.com/us/en/pricing?solution=pricing-in-person-payments |
 | Shopify POS | POS tied to a Shopify store, strong for retail with online sales | Basic 2.6% + 10¢ in person ($39/mo billed monthly, $29/mo billed yearly); Grow 2.5% + 10¢; Advanced 2.4% + 10¢; POS Pro add-on $89/mo per location | https://www.shopify.com/pos/pricing |
 | Toast | Restaurant POS | Starter Kit: 2.99% + 15¢, $0 software fee, 2-year term. Standard plan: $69/mo software, 2.49% + 15¢ card-present, $799 hardware | https://pos.toasttab.com/blog/on-the-line/toast-pricing |
@@ -75,7 +77,7 @@ Pnchy is a QR payment and loyalty tool for farmers market vendors, pop-ups and s
 No. Paying and earning Pnches happen on a web page after a QR scan. Vendors use the Pnchy business app on iOS and Android.
 
 ### What does Pnchy cost for vendors?
-Founding vendors pay no Pnchy fee. Card and bank payments still carry Stripe's processing cost, which Pnchy deducts as an estimate with no markup. Cash carries no processing cost.
+Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Early access runs until Pnchy is released on the Apple App Store and Google Play, or until an earlier date our team announces, whichever comes first. Card and bank payments still carry Stripe's processing cost, which Pnchy deducts as an estimate with no markup. Cash carries no processing cost.
 
 ### What is a founding vendor?
 The first farmers market and pop-up vendors to use Pnchy. Apply on the early access page.

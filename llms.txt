@@ -17,7 +17,7 @@
 
 ## Pricing
 
-Founding vendors pay no Pnchy fee. Card and bank payments still carry the processing cost charged by Stripe, our payment processor; Pnchy deducts an estimate of that cost and adds no markup. Cash payments carry no processing cost.
+Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Card and bank payments still carry the processing cost charged by Stripe, our payment processor; Pnchy deducts an estimate of that cost and adds no markup. Cash payments carry no processing cost.
 
 ## Pnchy Pro
 

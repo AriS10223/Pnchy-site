@@ -18,7 +18,7 @@ Pnchy is a QR payment and loyalty platform for farmers market vendors, pop-ups a
 
 ## Pricing
 
-Founding vendors pay no Pnchy fee. Card and bank payments still carry Stripe's processing cost; Pnchy deducts an estimate of it with no markup. Cash carries no processing cost.
+Founding vendors pay no Pnchy fee for their first year, starting at their first sale. Card and bank payments still carry Stripe's processing cost; Pnchy deducts an estimate of it with no markup. Cash carries no processing cost.
 
 ## How Pnchy Differs
 
